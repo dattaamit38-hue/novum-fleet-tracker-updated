@@ -1926,7 +1926,7 @@ slider.value = toSlider(tNow);
 slider.oninput = () => { tNow = fromSlider(+slider.value); refresh(false); };
 document.getElementById("nowBtn").onclick = () => { tNow = Math.min(Math.max(Date.now(), RANGE0.getTime()), RANGE1.getTime()); slider.value = toSlider(tNow); refresh(false); };
 let playing = null, playPos = 0;
-const PLAY_STEP = 1.5;   // slider units per 60 ms frame: 0.75 x the original speed (was 2)
+const PLAY_STEP = 1.125; // slider units per 60 ms frame: 0.75 x the previous 1.5, about 0.56 x the original 2
 document.getElementById("playBtn").onclick = () => {
   const ico = document.getElementById("playIco");
   if (playing) { clearInterval(playing); playing = null; ico.innerHTML = '<path d="M2 1l9 5-9 5z"/>'; return; }
