@@ -26,15 +26,27 @@ VESSELS = ["ASOPOS", "VALLE BIANCA", "VALVERDE", "XANTHOS", "VICTORY", "HIGH CHA
 
 # Ships not in the IMOS report: shown with live AIS only (no schedule). Particulars from public ship registers
 # (Maritime Optima / MagicPort, Nov 2026); DWT in thousands of MT, LOA and beam in metres.
+# Schedules for these come from their Signal AIS export (data/signal_added_vessels.xlsx): the latest Signal position,
+# then the AIS destination and ETA where the ship reports one. DWT from Signal.
+SIGNAL_ADDED = HERE / "data" / "signal_added_vessels.xlsx"
 EXTRA = [
     dict(name="BOM DIA", imo="9390173", mmsi="636014423", flag="Liberia", year=2009, dwt=110.0, loa=248, beam=44,
-         type="Aframax tanker"),
-    dict(name="MONTE TAMARO", imo="9393096", mmsi="636026194", flag="Liberia", year=2009, dwt=76.6, loa=229, beam=33,
-         type="Panamax (LR1) tanker"),
+         type="Aframax tanker",
+         # 29 Nov: stopped in the Delaware River; AIS destination Punta Cardon, ETA 05 Dec 16:00, to discharge
+         stops=[dict(port="Delaware", arr=None, dep=None, act="Port call", voy="Signal voy 125", tbc=True,
+                     note="Signal AIS 29 Nov: stopped in the Delaware River, ballast; departure not reported"),
+                dict(port="PuntaCardon", arr="2026-12-05T16:00", dep=None, act="Discharge", voy="Signal voy 125", tbc=True,
+                     note="AIS destination Punta Cardon, ETA 05 Dec 16:00 (from the ship's AIS); purpose discharge")]),
+    dict(name="MONTE TAMARO", imo="9393096", mmsi="636026194", flag="Liberia", year=2009, dwt=75.0, loa=229, beam=33,
+         type="Panamax (LR1) tanker",
+         # last Signal day 20 Nov: stopped at Houston, AIS destination Houston, purpose load; nothing reported since
+         region=("Houston (last Signal AIS 20 Nov, waiting to load)", 29.75, -95.20, 15)),
 ]
 
 # ----------------------------------------------------------------------------- ports and routes IMOS adds
 B.PORTS.update({
+    "Delaware":    ("Delaware River (Marcus Hook), US", 39.81, -75.40),
+    "PuntaCardon": ("Punta Cardón, VE", 11.62, -70.22),
     "Kingston": ("Kingston, JM", 17.95, -76.82),
     "StJames":  ("St. James, LA", 30.03, -90.85),
 })
@@ -66,6 +78,10 @@ B.ROUTES.update({
     ("PortArthur", "StJames"): B.join(PA_SWP, MISS_SJ),
     ("StJames", "Palenque"): B.join(B.rev(MISS_SJ), B.SWP_TO_PAL),
     ("Kingston", "PortArthur"): B.join(KIN_YUC, B.rev(B.GULF_PA)),
+    # Delaware River -> Delaware Bay -> offshore -> Mona Passage -> Paraguaná
+    ("Delaware", "PuntaCardon"): [(39.81, -75.40), (39.58, -75.55), (39.35, -75.45), (39.0, -75.15), (38.8, -75.0),
+                                  (38.5, -74.6), (35.5, -73.2), (28.0, -70.5), (21.0, -68.4), (18.7, -67.9),
+                                  (18.0, -68.1), (15.0, -69.2), (12.6, -70.0), (11.9, -70.15), (11.62, -70.22)],
 })
 
 
@@ -123,6 +139,32 @@ def read_imos(path):
                 arr=imos_time(tds[2].get_text()), arr_act=bold(tds[2]),
                 dep=imos_time(tds[6].get_text()), dep_act=bold(tds[6]), voy=voy, voy_remarks=cur["remarks"]))
     return as_of, voyages
+
+
+def read_signal(path):
+    """Signal AIS daily export -> {normalised name: [days...]}, same shape as build.read_signal_positions."""
+    if not path.exists():
+        print(f"  ! {path.name} not found; added ships have no Signal track"); return {}
+    import openpyxl
+    rows = list(openpyxl.load_workbook(path, data_only=True).worksheets[0].iter_rows(values_only=True))
+    col = {str(h).strip(): i for i, h in enumerate(rows[0]) if h}
+    out = {}
+    for r in rows[1:]:
+        if not r or not r[col["VesselName"]] or r[col["AverageLatitude"]] is None:
+            continue
+        g = lambda k: r[col[k]] if k in col else None
+        day, eta = g("DayDate"), g("EtaToDestination")
+        out.setdefault(B.norm(g("VesselName")), []).append(dict(
+            day=day.date().isoformat() if isinstance(day, dt.datetime) else str(day)[:10],
+            lat=round(float(g("AverageLatitude")), 4), lon=round(float(g("AverageLongitude")), 4),
+            sog=g("Speed"), heading=g("HeadingDirection"), state=g("LoadingState"), move=g("MovementState"),
+            dest=g("AisDestinationPortName"), dest_country=g("AisDestinationCountryName"),
+            eta=eta.strftime("%Y-%m-%dT%H:%M") if isinstance(eta, dt.datetime) else None,
+            draught=g("AverageDraught"), cargo=g("CargoType") or None, days_since_ais=g("DaysSinceLastAis"),
+            voyage=g("VoyageNumber")))
+    for k in out:
+        out[k].sort(key=lambda x: x["day"])
+    return out
 
 
 # ----------------------------------------------------------------------------- previous build
@@ -271,17 +313,45 @@ def build():
                           est=False, path=p, nm=round(d))
         vessels.append(dict(v, stops=stops, legs=legs, origin=origin, region=None, window=None))
 
+    sig_added = read_signal(SIGNAL_ADDED)
     for x in EXTRA:
+        track = sig_added.get(B.norm(x["name"]), [])
+        last = track[-1] if track else None
+        stops = [dict(s) for s in x.get("stops", [])]
+        for st in stops:
+            st["name"], st["lat"], st["lon"] = B.PORTS[st["port"]]
+            st["est_dep"] = st["est_arr"] = False
+        legs = []
+        for i in range(len(stops) - 1):
+            a, c = stops[i], stops[i + 1]
+            p = B.route(a["port"], c["port"]); d = B.path_nm(p)
+            if a["dep"] is None and c["arr"]:
+                a["dep"], a["est_dep"] = B.iso(B.t(c["arr"]) - dt.timedelta(hours=d / B.SPEED_KN)), True
+            legs.append(dict(path=p, nm=round(d)))
+        if stops:
+            end = stops[-1]
+            status = "At sea" if last and (last["move"] or "").lower() == "seagoing" else "In port"
+            current = f"Signal AIS {last['day']}: {last['move'].lower()} near {last['lat']:.2f}, {last['lon']:.2f}" if last else ""
+            open_pos, open_date = end["name"] + " (AIS dest.)", "TBC"
+        else:
+            status = "Last seen (Signal)"
+            current = f"Last Signal AIS {last['day']}: {last['move'].lower()}, AIS destination {last['dest']}" if last else ""
+            open_pos, open_date = "TBC", ""
         vessels.append(dict(name=x["name"], segment=None, year=x["year"], dwt=x["dwt"], cubics=None, draft=None,
-                            beam=x["beam"], loa=x["loa"], cargoes=None, open_pos=None, open_date=None,
-                            current=f"{x['type']}, {x['flag']} flag, IMO {x['imo']}. Position from live AIS only.",
-                            remarks=f"Not in the IMOS position report; no schedule. IMO {x['imo']}, MMSI {x['mmsi']}.",
-                            status="No IMOS schedule", signal=[], charter=None,
-                            stops=[], legs=[], origin=None, region=None, window=None))
-        print(f"  {x['name']}: added without a schedule (AIS only)")
+                            beam=x["beam"], loa=x["loa"], cargoes=None, open_pos=open_pos, open_date=open_date,
+                            current=current,
+                            remarks=f"Not in the IMOS position report. {x['type']}, {x['flag']} flag, IMO {x['imo']}, MMSI {x['mmsi']}. "
+                                    "Schedule from Signal AIS.",
+                            status=status, signal=track, charter=None, stops=stops, legs=legs, origin=None,
+                            region=dict(zip(("label", "lat", "lon", "km"), x["region"])) if x.get("region") else None,
+                            window=None))
+        print(f"  {x['name']}: {len(track)} Signal days (last {last['day'] if last else '-'}); {len(stops)} stops")
     if EXTRA:
-        notes.append(dict(vessel="", text=", ".join(x["name"].title() for x in EXTRA) + " are not in the IMOS report, so they "
-                          "have no schedule; their position comes from live AIS only. Particulars are from public ship registers."))
+        notes.append(dict(vessel="BOM DIA", text="Bom Dia: not in the IMOS report. Position from Signal AIS (29 Nov, Delaware River); "
+                          "next port Punta Cardon ETA 05 Dec 16:00 is the ship's own AIS destination, not a Novum schedule. "
+                          "Departure from the Delaware is worked out at 12 kn."))
+        notes.append(dict(vessel="MONTE TAMARO", text="Monte Tamaro: not in the IMOS report. The Signal export ends on 20 Nov "
+                          "(stopped at Houston, waiting to load), so it is shown at Houston as its last known area."))
     notes.insert(0, dict(vessel="", text=f"Schedule from the IMOS Vessel Position Report of {as_of:%d %b %Y %H:%M}. "
                                          "Particulars, SIRE, charter dates and the Signal AIS track are carried over from the "
                                          f"position list of {base['report_date']}."))
