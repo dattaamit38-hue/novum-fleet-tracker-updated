@@ -949,6 +949,7 @@ function statusKey(v, st) {
   if (!st) return "inbound";
   if (st.src === "live") return /moored|anchor/i.test(st.live.nav || "") || (st.live.sog != null && st.live.sog < 1) ? "port" : "sea";
   if (st.src === "inbound") return "inbound";
+  if (st.pr && st.pr.state === "region") return "inbound";   // last known area only, no current position
   return st.pr.state === "port" ? "port" : "sea";
 }
 const markColor = (v, st) => colorBy === "status" ? STATUS_COLORS[statusKey(v, st)][0] : v.color;

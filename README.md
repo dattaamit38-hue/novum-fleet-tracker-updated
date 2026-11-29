@@ -11,8 +11,9 @@ original Novum Fleet Tracker, which is unchanged.
   Particulars, SIRE, charter dates and the Signal AIS track come from `base.html`, a copy of the original
   tracker's `index.html`. Copy a fresh one over it when the original is rebuilt.
 - The vessels shown are listed in `VESSELS` in `build_imos.py`.
-- Ships not in the IMOS report (Bom Dia, Monte Tamaro) are listed in `EXTRA` in `build_imos.py`. They have no
-  schedule; their position comes from live AIS only.
+- Ships not in the IMOS report (Bom Dia, Monte Tamaro) are listed in `EXTRA` in `build_imos.py`. Their track and
+  latest position come from their Signal export, saved as `data/signal_added_vessels.xlsx`; next port and ETA come
+  from the ship's AIS destination where it reports one. Update `EXTRA` when a new Signal export arrives.
 - Live AIS: the page reads the original tracker's feed (`ais-data` branch of novum-fleet-tracker) for its 8 ships,
   and this repository's own feed for the ships in `ais_ships.json`. `.github/workflows/ais.yml` runs `ais_relay.py`
   every 30 minutes and saves `ais.json` to this repository's `ais-data` branch. It needs the repository secret
