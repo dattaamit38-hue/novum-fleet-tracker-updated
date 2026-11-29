@@ -24,6 +24,15 @@ BASE_HTML = HERE / "base.html"    # last build of the original tracker: particul
 
 VESSELS = ["ASOPOS", "VALLE BIANCA", "VALVERDE", "XANTHOS", "VICTORY", "HIGH CHALLENGE", "ATA VOYAGER", "MONARCA 1"]
 
+# Ships not in the IMOS report: shown with live AIS only (no schedule). Particulars from public ship registers
+# (Maritime Optima / MagicPort, Nov 2026); DWT in thousands of MT, LOA and beam in metres.
+EXTRA = [
+    dict(name="BOM DIA", imo="9390173", mmsi="636014423", flag="Liberia", year=2009, dwt=110.0, loa=248, beam=44,
+         type="Aframax tanker"),
+    dict(name="MONTE TAMARO", imo="9393096", mmsi="636026194", flag="Liberia", year=2009, dwt=76.6, loa=229, beam=33,
+         type="Panamax (LR1) tanker"),
+]
+
 # ----------------------------------------------------------------------------- ports and routes IMOS adds
 B.PORTS.update({
     "Kingston": ("Kingston, JM", 17.95, -76.82),
@@ -262,6 +271,17 @@ def build():
                           est=False, path=p, nm=round(d))
         vessels.append(dict(v, stops=stops, legs=legs, origin=origin, region=None, window=None))
 
+    for x in EXTRA:
+        vessels.append(dict(name=x["name"], segment=None, year=x["year"], dwt=x["dwt"], cubics=None, draft=None,
+                            beam=x["beam"], loa=x["loa"], cargoes=None, open_pos=None, open_date=None,
+                            current=f"{x['type']}, {x['flag']} flag, IMO {x['imo']}. Position from live AIS only.",
+                            remarks=f"Not in the IMOS position report; no schedule. IMO {x['imo']}, MMSI {x['mmsi']}.",
+                            status="No IMOS schedule", signal=[], charter=None,
+                            stops=[], legs=[], origin=None, region=None, window=None))
+        print(f"  {x['name']}: added without a schedule (AIS only)")
+    if EXTRA:
+        notes.append(dict(vessel="", text=", ".join(x["name"].title() for x in EXTRA) + " are not in the IMOS report, so they "
+                          "have no schedule; their position comes from live AIS only. Particulars are from public ship registers."))
     notes.insert(0, dict(vessel="", text=f"Schedule from the IMOS Vessel Position Report of {as_of:%d %b %Y %H:%M}. "
                                          "Particulars, SIRE, charter dates and the Signal AIS track are carried over from the "
                                          f"position list of {base['report_date']}."))

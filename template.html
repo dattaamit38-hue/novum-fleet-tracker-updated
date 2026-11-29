@@ -700,7 +700,8 @@ const LS = { get(k, d) { try { const x = localStorage.getItem("novum." + k); ret
 const IDS_DEFAULT = {
   "ASOPOS": { mmsi: "636012767", imo: "9309253" }, "VALLE BIANCA": { mmsi: "215070000", imo: "" }, "VALVERDE": { mmsi: "215035000", imo: "" },
   "XANTHOS": { mmsi: "636012425", imo: "" }, "VICTORY": { mmsi: "636012629", imo: "" }, "HIGH CHALLENGE": { mmsi: "636017622", imo: "" },
-  "ATA VOYAGER": { mmsi: "352001867", imo: "" }, "MONARCA 1": { mmsi: "668116517", imo: "" } };
+  "ATA VOYAGER": { mmsi: "352001867", imo: "" }, "MONARCA 1": { mmsi: "668116517", imo: "" },
+  "BOM DIA": { mmsi: "636014423", imo: "9390173" }, "MONTE TAMARO": { mmsi: "636026194", imo: "9393096" } };
 const IDS = (() => { const saved = LS.get("ids", {}), out = {};
   new Set([...Object.keys(IDS_DEFAULT), ...Object.keys(saved)]).forEach(k => { const d = IDS_DEFAULT[k] || {}, sv = saved[k] || {};
     out[k] = { mmsi: sv.mmsi || d.mmsi || "", imo: sv.imo || d.imo || "" }; }); return out; })();
@@ -735,11 +736,26 @@ function setAis(state, text) {
 }
 /* Shared AIS feed: a GitHub Actions job (ais_relay.py) collects positions every 10 minutes into ais.json on the
    repository's ais-data branch. Every viewer reads that file, so nobody needs their own key. */
-// This site reads the AIS feed the original Novum Fleet Tracker collects (its ais-data branch).
+// This site reads two feeds: the original Novum Fleet Tracker's (its 8 ships) and its own (ships added here,
+// listed in ais_ships.json). Positions are merged; the original feed sets the status shown.
 const REPO = "dattaamit38-hue/novum-fleet-tracker";
 const RELAY_URL = `https://raw.githubusercontent.com/${REPO}/ais-data/ais.json`;
+const OWN_RELAY_URL = "https://raw.githubusercontent.com/dattaamit38-hue/novum-fleet-tracker-updated/ais-data/ais.json";
 let relayInfo = null;
+async function pollOwnRelay() {
+  try {
+    const r = await fetch(OWN_RELAY_URL + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+    if (!r.ok) return;
+    const j = await r.json();
+    Object.entries(j.ships || {}).forEach(([name, rec]) => {
+      if (rec.lat == null || !rec.time) return;
+      const cur = LIVE[name];
+      if (!cur || !cur.time || new Date(rec.time) > new Date(cur.time)) LIVE[name] = { ...cur, ...rec };
+    });
+  } catch (e) { /* this site's own feed is optional */ }
+}
 async function pollRelay() {
+  await pollOwnRelay();
   try {
     const r = await fetch(RELAY_URL + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
     if (r.status === 404) { if (wsState !== "live") setAis("off", "AIS feed not set up yet"); relayInfo = { status: "missing" }; return; }
