@@ -220,6 +220,15 @@ a.btn { text-decoration: none; color: var(--fg); }
 .gantt text { font-family: var(--sans); fill: var(--fg-2); font-size: 11px; }
 .gantt .vn { fill: var(--fg); font-weight: 600; font-size: 12.5px; cursor: pointer; }
 .gantt .grid { stroke: var(--line-2); }
+.gantt .hdr { fill: var(--panel-2); }
+.gantt .mon { fill: var(--fg); font-weight: 600; font-size: 12px; }
+.gantt .monline { stroke: var(--fg-3); }
+.gantt .dow { font-size: 9.5px; fill: var(--fg-3); letter-spacing: .04em; }
+.gantt .dnum { font-family: var(--mono); font-size: 11.5px; fill: var(--fg-2); font-variant-numeric: tabular-nums; }
+.gantt .dnum.monday { fill: var(--fg); font-weight: 600; }
+.gantt .dnum.today, .gantt .dow.today { fill: #fff; font-weight: 600; }
+.gantt .todaycol { fill: var(--accent); }
+.gantt .wkend { fill: var(--fg); opacity: .035; }
 .gantt .wk { stroke: var(--line); }
 .gantt .now { stroke: var(--accent); stroke-width: 2; }
 .gantt .lbl { font-size: 10.5px; fill: #fff; font-weight: 600; pointer-events: none; }
@@ -1461,15 +1470,29 @@ function renderCard() {
 function renderGantt() {
   const box = document.getElementById("gantt");
   const t0 = RANGE0.getTime(), t1 = RANGE1.getTime();
-  const L0 = 150, W = Math.max(900, box.clientWidth - 2) , RH = 40, top = 34, H = top + RH * V.length + 10;
+  const L0 = 150, W = Math.max(900, box.clientWidth - 2) , RH = 40, top = 56, H = top + RH * V.length + 10;
   const x = t => L0 + (Math.max(t0, Math.min(t1, t)) - t0) / (t1 - t0) * (W - L0 - 12);
   let s = `<svg class="gantt" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fleet schedule timeline">
     <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--panel)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--fg-3)" stroke-width="2"/></pattern></defs>`;
-  for (let d = t0; d <= t1; d += DAY) {
-    const dt = new Date(d), mon = dt.getDay() === 1;
-    s += `<line class="${mon ? "wk" : "grid"}" x1="${x(d)}" x2="${x(d)}" y1="${top - 6}" y2="${H - 6}"/>`;
-    if (mon || (dt.getDate() === 1 && dt.getDay() !== 0 && dt.getDay() > 3)) s += `<text x="${x(d) + 3}" y="${top - 12}">${fDd(dt)}</text>`;
+  // Date header: month row, then weekday letter and day number for every day (every 2nd day when columns are narrow).
+  const dayW = x(t0 + DAY) - x(t0), every = dayW >= 22 ? 1 : 2, today = new Date(); today.setHours(0, 0, 0, 0);
+  s += `<rect class="hdr" x="${L0}" y="0" width="${W - L0 - 12}" height="${top - 4}"/>`;
+  let monStart = t0, lastMon = new Date(t0).getMonth();
+  const monLabel = (a, b) => { const dt = new Date(a), w = x(b) - x(a);   // full "Dec 2026" if it fits, else "Dec"
+    if (w > 30) s += `<text class="mon" x="${x(a) + 6}" y="14">${MON[dt.getMonth()]}${w > 72 ? " " + dt.getFullYear() : ""}</text>`; };
+  for (let d = t0, i = 0; d <= t1; d += DAY, i++) {
+    const dt = new Date(d), wd = dt.getDay(), mon = wd === 1, isToday = dt.getTime() === today.getTime();
+    if (dt.getMonth() !== lastMon) { monLabel(monStart, d); s += `<line class="monline" x1="${x(d)}" x2="${x(d)}" y1="2" y2="${H - 6}"/>`; monStart = d; lastMon = dt.getMonth(); }
+    if ((wd === 0 || wd === 6) && d < t1) s += `<rect class="wkend" x="${x(d)}" y="${top - 4}" width="${dayW}" height="${H - top - 2}"/>`;
+    if (isToday && d < t1) s += `<rect class="todaycol" x="${x(d)}" y="20" width="${dayW}" height="${top - 24}" rx="3"/>`;
+    s += `<line class="${mon ? "wk" : "grid"}" x1="${x(d)}" x2="${x(d)}" y1="${top - 4}" y2="${H - 6}"/>`;
+    if (d < t1 && (i % every === 0 || isToday)) {
+      const cx = x(d) + dayW / 2;
+      s += `<text class="dow${isToday ? " today" : ""}" x="${cx}" y="31" text-anchor="middle">${"SMTWTFS"[wd]}</text>`
+         + `<text class="dnum${isToday ? " today" : mon ? " monday" : ""}" x="${cx}" y="46" text-anchor="middle">${dt.getDate()}</text>`;
+    }
   }
+  monLabel(monStart, t1);
   V.forEach((v, r) => {
     const y = top + r * RH, cy = y + RH / 2;
     s += `<text class="vn" x="12" y="${cy + 4}" data-v="${v.id}">${esc(titleCase(v.name))}</text><rect x="4" y="${cy - 6}" width="4" height="12" rx="1" fill="${v.color}"/>`;
