@@ -33,21 +33,28 @@ EXTRA = [
     dict(name="BOM DIA", imo="9390173", mmsi="636014423", flag="Liberia", year=2009, dwt=110.0, loa=248, beam=44,
          type="Aframax tanker",
          # 30 Nov (Novum): en route to Punta Cardon, ETA 05/1200LT. Last Signal position 29 Nov, Delaware River.
-         status="At sea",
+         status="At sea", current="En route to Punta Cardón, ETA 05 Dec 12:00 LT (Novum, 30 Nov)",
          stops=[dict(port="Delaware", arr=None, dep=None, act="Port call", voy="Signal voy 125", tbc=True,
                      note="Signal AIS 29 Nov: stopped in the Delaware River; departure time not reported"),
                 dict(port="PuntaCardon", arr="2026-12-05T12:00", dep=None, act="Discharge", voy="Signal voy 125", tbc=False,
                      note="En route to Punta Cardon, ETA 05/1200LT (Novum, 30 Nov); to discharge")]),
     dict(name="MONTE TAMARO", imo="9393096", mmsi="636026194", flag="Liberia", year=2009, dwt=75.0, loa=229, beam=33,
          type="Panamax (LR1) tanker",
-         # last Signal day 20 Nov: stopped at Houston, AIS destination Houston, purpose load; nothing reported since
-         region=("Houston (last Signal AIS 20 Nov, waiting to load)", 29.75, -95.20, 15)),
+         # 30 Nov (Novum): at Jose Terminal waiting to discharge; ETA Punta Cardon 03 Dec EAM at 13 kn.
+         # Last Signal day 20 Nov (Houston). Departure from Jose worked out from the ETA at 13 kn.
+         status="In port (waiting to discharge)",
+         current="At Jose Terminal, waiting to discharge; ETA Punta Cardón 03 Dec EAM at 13 kn (Novum, 30 Nov)",
+         stops=[dict(port="Jose", arr=None, dep=None, act="Discharge", voy="", tbc=True, alongside=True,
+                     note="At Jose Terminal waiting to discharge (Novum, 30 Nov); ETS not given"),
+                dict(port="PuntaCardon", arr="2026-12-03T04:00", dep=None, act="Port call", voy="", tbc=False, speed=13,
+                     note="ETA Punta Cardon 03 Dec EAM at 13 kn (Novum, 30 Nov)")]),
 ]
 
 # ----------------------------------------------------------------------------- ports and routes IMOS adds
 B.PORTS.update({
     "Delaware":    ("Delaware River (Marcus Hook), US", 39.81, -75.40),
     "PuntaCardon": ("Punta Cardón, VE", 11.62, -70.22),
+    "Jose":        ("Jose Terminal, VE", 10.11, -64.85),
     "Kingston": ("Kingston, JM", 17.95, -76.82),
     "StJames":  ("St. James, LA", 30.03, -90.85),
 })
@@ -83,6 +90,10 @@ B.ROUTES.update({
     ("Delaware", "PuntaCardon"): [(39.81, -75.40), (39.58, -75.55), (39.35, -75.45), (39.0, -75.15), (38.8, -75.0),
                                   (38.5, -74.6), (35.5, -73.2), (28.0, -70.5), (21.0, -68.4), (18.7, -67.9),
                                   (18.0, -68.1), (15.0, -69.2), (12.6, -70.0), (11.9, -70.15), (11.62, -70.22)],
+    # Jose -> along the Venezuelan coast, south of Bonaire and Curacao, round Cabo San Roman -> Punta Cardon
+    ("Jose", "PuntaCardon"): [(10.11, -64.85), (10.4, -64.95), (10.6, -65.6), (10.9, -66.6), (11.0, -67.5),
+                              (11.3, -68.3), (11.75, -68.9), (12.0, -69.4), (12.35, -69.9), (12.3, -70.25),
+                              (11.9, -70.35), (11.62, -70.22)],
 })
 
 
@@ -326,13 +337,14 @@ def build():
         for i in range(len(stops) - 1):
             a, c = stops[i], stops[i + 1]
             p = B.route(a["port"], c["port"]); d = B.path_nm(p)
+            kn = c.pop("speed", None) or B.SPEED_KN
             if a["dep"] is None and c["arr"]:
-                a["dep"], a["est_dep"] = B.iso(B.t(c["arr"]) - dt.timedelta(hours=d / B.SPEED_KN)), True
+                a["dep"], a["est_dep"] = B.iso(B.t(c["arr"]) - dt.timedelta(hours=d / kn)), True
             legs.append(dict(path=p, nm=round(d)))
         if stops:
             end = stops[-1]
             status = x.get("status") or ("At sea" if last and (last["move"] or "").lower() == "seagoing" else "In port")
-            current = f"Signal AIS {last['day']}: {last['move'].lower()} near {last['lat']:.2f}, {last['lon']:.2f}" if last else ""
+            current = x.get("current") or f"Signal AIS {last['day']}: {last['move'].lower()} near {last['lat']:.2f}, {last['lon']:.2f}" if last else ""
             open_pos, open_date = end["name"], "TBC (ETA " + B.t(end["arr"]).strftime("%d %b %H:%M") + " LT)"
         else:
             status = "Last seen (Signal)"
@@ -351,8 +363,9 @@ def build():
         notes.append(dict(vessel="BOM DIA", text="Bom Dia: not in the IMOS report. En route to Punta Cardon, ETA 05 Dec 12:00 LT "
                           "(Novum, 30 Nov). Last Signal position 29 Nov in the Delaware River; the departure time is not reported, "
                           "so it is worked out from the ETA at 12 kn."))
-        notes.append(dict(vessel="MONTE TAMARO", text="Monte Tamaro: not in the IMOS report. The Signal export ends on 20 Nov "
-                          "(stopped at Houston, waiting to load), so it is shown at Houston as its last known area."))
+        notes.append(dict(vessel="MONTE TAMARO", text="Monte Tamaro: not in the IMOS report. At Jose Terminal waiting to discharge; "
+                          "ETA Punta Cardon 03 Dec EAM (04:00) at 13 kn (Novum, 30 Nov). The sailing from Jose is not given, so it is "
+                          "worked out from that ETA at 13 kn. The Signal track (to 20 Nov, Houston) is shown for history."))
     notes.insert(0, dict(vessel="", text=f"Schedule from the IMOS Vessel Position Report of {as_of:%d %b %Y %H:%M}. "
                                          "Particulars, SIRE, charter dates and the Signal AIS track are carried over from the "
                                          f"position list of {base['report_date']}."))
