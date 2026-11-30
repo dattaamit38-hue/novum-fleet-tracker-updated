@@ -32,11 +32,12 @@ SIGNAL_ADDED = HERE / "data" / "signal_added_vessels.xlsx"
 EXTRA = [
     dict(name="BOM DIA", imo="9390173", mmsi="636014423", flag="Liberia", year=2009, dwt=110.0, loa=248, beam=44,
          type="Aframax tanker",
-         # 29 Nov: stopped in the Delaware River; AIS destination Punta Cardon, ETA 05 Dec 16:00, to discharge
+         # 30 Nov (Novum): en route to Punta Cardon, ETA 05/1200LT. Last Signal position 29 Nov, Delaware River.
+         status="At sea",
          stops=[dict(port="Delaware", arr=None, dep=None, act="Port call", voy="Signal voy 125", tbc=True,
-                     note="Signal AIS 29 Nov: stopped in the Delaware River, ballast; departure not reported"),
-                dict(port="PuntaCardon", arr="2026-12-05T16:00", dep=None, act="Discharge", voy="Signal voy 125", tbc=True,
-                     note="AIS destination Punta Cardon, ETA 05 Dec 16:00 (from the ship's AIS); purpose discharge")]),
+                     note="Signal AIS 29 Nov: stopped in the Delaware River; departure time not reported"),
+                dict(port="PuntaCardon", arr="2026-12-05T12:00", dep=None, act="Discharge", voy="Signal voy 125", tbc=False,
+                     note="En route to Punta Cardon, ETA 05/1200LT (Novum, 30 Nov); to discharge")]),
     dict(name="MONTE TAMARO", imo="9393096", mmsi="636026194", flag="Liberia", year=2009, dwt=75.0, loa=229, beam=33,
          type="Panamax (LR1) tanker",
          # last Signal day 20 Nov: stopped at Houston, AIS destination Houston, purpose load; nothing reported since
@@ -330,9 +331,9 @@ def build():
             legs.append(dict(path=p, nm=round(d)))
         if stops:
             end = stops[-1]
-            status = "At sea" if last and (last["move"] or "").lower() == "seagoing" else "In port"
+            status = x.get("status") or ("At sea" if last and (last["move"] or "").lower() == "seagoing" else "In port")
             current = f"Signal AIS {last['day']}: {last['move'].lower()} near {last['lat']:.2f}, {last['lon']:.2f}" if last else ""
-            open_pos, open_date = end["name"] + " (AIS dest.)", "TBC"
+            open_pos, open_date = end["name"], "TBC (ETA " + B.t(end["arr"]).strftime("%d %b %H:%M") + " LT)"
         else:
             status = "Last seen (Signal)"
             current = f"Last Signal AIS {last['day']}: {last['move'].lower()}, AIS destination {last['dest']}" if last else ""
@@ -347,9 +348,9 @@ def build():
                             window=None))
         print(f"  {x['name']}: {len(track)} Signal days (last {last['day'] if last else '-'}); {len(stops)} stops")
     if EXTRA:
-        notes.append(dict(vessel="BOM DIA", text="Bom Dia: not in the IMOS report. Position from Signal AIS (29 Nov, Delaware River); "
-                          "next port Punta Cardon ETA 05 Dec 16:00 is the ship's own AIS destination, not a Novum schedule. "
-                          "Departure from the Delaware is worked out at 12 kn."))
+        notes.append(dict(vessel="BOM DIA", text="Bom Dia: not in the IMOS report. En route to Punta Cardon, ETA 05 Dec 12:00 LT "
+                          "(Novum, 30 Nov). Last Signal position 29 Nov in the Delaware River; the departure time is not reported, "
+                          "so it is worked out from the ETA at 12 kn."))
         notes.append(dict(vessel="MONTE TAMARO", text="Monte Tamaro: not in the IMOS report. The Signal export ends on 20 Nov "
                           "(stopped at Houston, waiting to load), so it is shown at Houston as its last known area."))
     notes.insert(0, dict(vessel="", text=f"Schedule from the IMOS Vessel Position Report of {as_of:%d %b %Y %H:%M}. "
