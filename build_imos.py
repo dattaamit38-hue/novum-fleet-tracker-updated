@@ -254,6 +254,13 @@ def read_signal(path):
     return out
 
 
+def merge_signal(old, new):
+    """Daily Signal rows, one per day; the newer export wins on days both have."""
+    by_day = {r["day"]: r for r in old}
+    by_day.update({r["day"]: r for r in new})
+    return [by_day[d] for d in sorted(by_day)]
+
+
 # ----------------------------------------------------------------------------- previous build
 def read_base():
     h = BASE_HTML.read_text()
@@ -300,6 +307,12 @@ def build():
     as_of, voyages = read_imos(SRC)
     base = read_base()
     base_by = {B.norm(v["name"]): v for v in base["vessels"]}
+    # newest Signal export for the fleet (data/signal_positions_*.xlsx), merged over the track in base.html
+    sig_files = sorted((HERE / "data").glob("signal_positions_*.xlsx"))
+    sig_new = read_signal(sig_files[-1]) if sig_files else {}
+    sig_name = sig_files[-1].name if sig_files else base.get("signal_file")
+    if sig_files:
+        print(f"Signal export {sig_name}: {', '.join(f'{k} {len(v)}d' for k, v in sig_new.items())}")
     wb_by, wb_charter = {}, {}
     if B.XLSX.exists():   # data/positions.xlsx: particulars, open position, remarks, charter dates
         wb_date, wb_vessels, _sire, wb_charter = B.read_workbook()
@@ -393,7 +406,7 @@ def build():
         v = dict(name=b["name"], segment=b.get("segment"), year=b.get("year"), dwt=b.get("dwt"), cubics=b.get("cubics"),
                  draft=b.get("draft"), beam=b.get("beam"), loa=b.get("loa"), cargoes=b.get("cargoes"),
                  open_pos=open_pos, open_date=open_date, current=current, remarks=remarks,
-                 status=status, signal=b.get("signal", []), charter=charter,
+                 status=status, signal=merge_signal(b.get("signal", []), sig_new.get(B.norm(name), [])), charter=charter,
                  sched=dict(status=status, origin=origin["port"] if origin else None,
                             origin_dep=origin["dep"] if origin else None, stops=stops))
         out.append(v)
@@ -466,11 +479,11 @@ def build():
     notes[0:0] = [dict(vessel=v, text=t) for v, t in POSLIST_NOTES]
     notes.insert(0, dict(vessel="", text=f"Itineraries from the Novum position list of {POSLIST_DATE}, with the IMOS Vessel Position "
                                          f"Report of {as_of:%d %b %Y %H:%M} for times the list doesn't give. Particulars, open "
-                                         "positions, remarks and charter dates from the position list; Signal AIS track from the "
-                                         f"export of {base['report_date']}."))
+                                         "positions, remarks and charter dates from the position list; Signal AIS track from "
+                                         f"{sig_name}."))
     report_date = max(as_of.date(), dt.datetime.strptime(POSLIST_DATE, "%d %b %Y").date() if POSLIST else as_of.date())
     data = dict(report_date=report_date.isoformat(), speed_kn=B.SPEED_KN, source=SRC.name, notes=notes,
-                signal_file=base.get("signal_file"), generated=dt.datetime.now().strftime("%Y-%m-%d %H:%M"), vessels=vessels)
+                signal_file=sig_name, generated=dt.datetime.now().strftime("%Y-%m-%d %H:%M"), vessels=vessels)
     html = (HERE / "template.html").read_text()
     html = html.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":"), default=str))
     (HERE / "fleet_map.html").write_text(html)

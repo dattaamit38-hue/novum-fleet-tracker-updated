@@ -882,7 +882,7 @@ function alerts() {
     const d = nmDist([r.lat, r.lon], [pr.ll[0], lon180(pr.ll[1])]);
     if (/stopped/i.test(r.move || "") && pr.state === "sea" && d > 30)
       { const hold = (v.segsEff || []).find(g => g.stop && g.stop.delay === "sailing");
-        out.push({ sev: "warn", v, text: `<b>${esc(titleCase(v.name))}</b> departure delayed: still stopped near ${esc(r.dest || "port")} on ${fDd(new Date(t))} (Signal AIS) after its scheduled ETS.${hold ? ` Now assumed to sail ${fDT(hold.stop.newDep)} (ETS + 12 h)${hold.stop.etaSlip ? "; next ETA slips." : " and keep its next ETA."}` : ""}` }); }
+        out.push({ sev: "warn", v, text: `<b>${esc(titleCase(v.name))}</b> departure delayed: still stopped near ${esc((v.stops.reduce((m, s2) => { const d2 = nmDist([r.lat, r.lon], [s2.lat, s2.lon]); return !m || d2 < m.d ? { s: s2, d: d2 } : m; }, null) || { s: { name: r.dest || "port" } }).s.name.split(",")[0])} on ${fDd(new Date(t))} (Signal AIS) after its scheduled ETS.${hold ? ` Now assumed to sail ${fDT(hold.stop.newDep)} (ETS + 12 h)${hold.stop.etaSlip ? "; next ETA slips." : " and keep its next ETA."}` : ""}` }); }
     else {   // speed needed from the latest position to make the next ETA
       const segs = v.segsEff || [], k = segs.findIndex(g => g.stop && g.stop.act === "AIS fix"), nx = k >= 0 ? segs.slice(k + 1).find(g => g.kind === "sea" && g.path) : null;
       if (nx && nx.t1 && nx.t1 > nx.t0) {
