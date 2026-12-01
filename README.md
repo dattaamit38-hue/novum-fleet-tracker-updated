@@ -8,6 +8,9 @@ original Novum Fleet Tracker, which is unchanged.
   run `python3 build_imos.py`, then copy `fleet_map.html` to `index.html`.
   Needs `pip install beautifulsoup4 lxml openpyxl`.
 - Port calls, arrival and departure times (actual or estimated), cargo refs, agents and ROB come from IMOS.
+- When a newer Novum position list arrives, save it as `data/positions.xlsx` and update `POSLIST` in `build_imos.py`
+  (the list's itineraries are free text, so they are typed in there). Listed vessels then use the list's itinerary,
+  with IMOS times where the list gives none; particulars, open positions, remarks and charter dates come from the workbook.
   Particulars, SIRE, charter dates and the Signal AIS track come from `base.html`, a copy of the original
   tracker's `index.html`. Copy a fresh one over it when the original is rebuilt.
 - The vessels shown are listed in `VESSELS` in `build_imos.py`.
