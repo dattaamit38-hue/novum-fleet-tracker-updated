@@ -55,6 +55,7 @@ B.PORTS.update({
     "Delaware":    ("Delaware River (Marcus Hook), US", 39.81, -75.40),
     "PuntaCardon": ("Punta Cardón, VE", 11.62, -70.22),
     "Jose":        ("Jose Terminal, VE", 10.11, -64.85),
+    "SanJuan":     ("San Juan, PR", 18.47, -66.11),
     "Kingston": ("Kingston, JM", 17.95, -76.82),
     "StJames":  ("St. James, LA", 30.03, -90.85),
 })
@@ -90,12 +91,86 @@ B.ROUTES.update({
     ("Delaware", "PuntaCardon"): [(39.81, -75.40), (39.58, -75.55), (39.35, -75.45), (39.0, -75.15), (38.8, -75.0),
                                   (38.5, -74.6), (35.5, -73.2), (28.0, -70.5), (21.0, -68.4), (18.7, -67.9),
                                   (18.0, -68.1), (15.0, -69.2), (12.6, -70.0), (11.9, -70.15), (11.62, -70.22)],
+    # Guayanilla -> round the west end of Puerto Rico -> San Juan; San Juan -> New York
+    ("Guayanilla", "SanJuan"): [(17.98, -66.77), (17.9, -67.0), (17.95, -67.35), (18.3, -67.5), (18.62, -67.3),
+                                (18.6, -66.6), (18.5, -66.2), (18.47, -66.11)],
+    ("SanJuan", "NYH"): [(18.47, -66.11), (18.75, -66.3), (20.0, -68.3)] + B.GUAY_NYH[B.GUAY_NYH.index((20.0, -68.3)) + 1:],
     # Jose -> along the Venezuelan coast, south of Bonaire and Curacao, round Cabo San Roman -> Punta Cardon
     ("Jose", "PuntaCardon"): [(10.11, -64.85), (10.4, -64.95), (10.6, -65.6), (10.9, -66.6), (11.0, -67.5),
                               (11.3, -68.3), (11.75, -68.9), (12.0, -69.4), (12.35, -69.9), (12.3, -70.25),
                               (11.9, -70.35), (11.62, -70.22)],
 })
 
+
+# ----------------------------------------------------------------------------- position list itineraries
+# Novum position list (data/positions.xlsx, "Remarks" column). Where a vessel is listed here, these calls replace
+# the IMOS ones ahead of the report; the IMOS origin (last port sailed) is kept. Times are local time as written:
+# AM=08:00, PM=16:00, LPM=18:00, EAM=04:00, Noon=12:00. "(IMOS)" marks a time the list doesn't give, taken from IMOS.
+# arr/dep None: worked out at 12 kn from the next/previous call.
+POSLIST_DATE = "30 Nov 2026"
+POSLIST = {
+    "ASOPOS": [
+        dict(port="Guayanilla", arr="2026-12-05T18:00", etb="2026-12-05T22:00", dep="2026-12-07T08:00", act="Discharge",
+             voy="26DPP141", tbc=True, note="ETA 05/1800LT; ETB 05/2200 (TBC); ETS 07 AM"),
+        dict(port="SanJuan", arr="2026-12-07T18:00", dep="2026-12-09T16:00", act="Discharge", voy="26DPP141", tbc=False,
+             note="ETA San Juan 07/LPM; ETS 09/PM"),
+        dict(port="NYH", arr="2026-12-14T16:00", dep=None, act="Load", voy="Next voyage", tbc=True,
+             note="Jones Act waiver obtained; loading NYH 14/PM (TBC)"),
+        dict(port="Guayanilla", arr="2026-12-21T16:00", dep="2026-12-23T12:00", act="Discharge", voy="Next voyage", tbc=True,
+             note="ETA Guayanilla 21/PM; open 23 Dec (TBC)")],
+    "VALLE BIANCA": [
+        dict(port="Itacoatiara", arr="2026-11-26T17:24", dep="2026-12-02T15:00", act="Load", alongside=True, voy="26DPP132",
+             tbc=False, note="At Itacoatiara loading; ETS 02 Dec (time from IMOS)"),
+        dict(port="BarraNorte", arr="2026-12-05T04:32", dep="2026-12-05T10:32", act="Transit", voy="26DPP132", tbc=False,
+             note="Amazon bar (IMOS; not in the position list)"),
+        dict(port="Guayanilla", arr="2026-12-10T09:13", dep="2026-12-12T16:00", act="Discharge", voy="26DPP132", tbc=True,
+             note="ETA 10 Dec (time from IMOS); ETS 12/PM")],
+    "VALVERDE": [
+        dict(port="Dongying", arr="2026-12-27T07:00", dep="2026-12-29T11:00", act="Discharge", voy="26DPP142", tbc=True,
+             note="ETA 27 Dec 0700LT; open 29 Dec (TBC, time from IMOS)")],
+    "XANTHOS": [
+        dict(port="BarraNorte", arr="2026-12-01T02:00", dep="2026-12-01T14:00", act="Transit", voy="26DPP129", tbc=False,
+             note="Amazon bar (IMOS); the position list gives ETA Macapá 01/1800LT"),
+        dict(port="Itacoatiara", arr="2026-12-04T08:00", dep="2026-12-05T16:00", act="Discharge", voy="26DPP129", tbc=False,
+             note="ETA Ita 04 AM; ETC Ita 05 PM; then shifting to Manaus"),
+        dict(port="Manaus", arr=None, dep="2026-12-09T16:00", act="Discharge", etb=None, voy="26DPP129", tbc=False,
+             note="ETB Manaus 05 PM (list); ETC 08 PM; ETS 09 PM"),
+        dict(port="Itacoatiara", arr="2026-12-10T08:00", dep="2026-12-16T08:00", act="Load", voy="26DPP150", tbc=False,
+             note="Wash and backload Bretana; ETA 10 AM; ETS 16 AM"),
+        dict(port="Guayanilla", arr="2026-12-23T08:00", dep="2026-12-25T12:00", act="Discharge", voy="26DPP150", tbc=True,
+             note="ETA Guayanilla (TBC) 23 AM; open 25 Dec (TBC)")],
+    "VICTORY": [
+        dict(port="StJames", arr="2026-11-29T19:00", etb="2026-12-05T16:00", dep="2026-12-07T16:00", act="Load",
+             voy="26DPP157", tbc=False, note="Anchored in the river awaiting berthing prospects; ETB St. James 05/PM; ETS 07/PM"),
+        dict(port="Palenque", arr="2026-12-13T08:00", dep="2026-12-15T16:00", act="Discharge", voy="26DPP157", tbc=True,
+             note="ETA Palenque 13 Dec AM (TBC); open 15 Dec PM")],
+    "HIGH CHALLENGE": [
+        dict(port="Valencia", arr="2026-12-09T16:00", etb="2026-12-09T16:00", dep="2026-12-11T08:00", act="Discharge",
+             voy="26DPP151", tbc=True, note="Part discharge; ETA 09/PM; ETB (earliest) 09/PM; ETS 11/AM (TBC)"),
+        dict(port="Barcelona", arr="2026-12-11T16:00", dep="2026-12-13T08:00", act="Discharge", voy="26DPP151", tbc=True,
+             note="ETA 11/PM (TBC); ETS 13/AM. Next voyage: load Barcelona, discharge Skikda (TBC); "
+                  "redelivery to owners on/around 20 Dec")],
+    "ATA VOYAGER": [
+        dict(port="TTSTS", arr="2026-12-01T19:00", dep="2026-12-02T18:00", act="STS", voy="26DPP158", tbc=False,
+             note="ETA T&T offshore for STS 01/1900LT; ETS 02/LPM"),
+        dict(port="Georgetown", arr="2026-12-04T12:00", dep="2026-12-06T11:00", act="Discharge", voy="26DPP158", tbc=True,
+             note="ETA Georgetown 04/Noon; open 06 Dec (TBC, time from IMOS)")],
+    "MONARCA 1": [
+        dict(port="PortOfSpain", arr="2026-11-26T11:53", dep=None, act="Port call", alongside=True, voy="", tbc=False,
+             note="At Port of Spain anchorage"),
+        dict(port="TTSTS", arr="2026-12-02T04:00", dep="2026-12-03T08:00", act="STS", voy="", tbc=False,
+             note="STS planned T&T offshore 02/EAM; ETS T&T 03/AM"),
+        dict(port="Georgetown", arr="2026-12-05T04:00", dep="2026-12-07T12:00", act="Discharge", voy="", tbc=True,
+             note="ETA Georgetown 05/EAM (TBC); open 07 Dec (TBC)")],
+}
+POSLIST_NOTES = [
+    ("ASOPOS", "Asopos: the position list adds a San Juan discharge (07–09 Dec) that IMOS doesn't have, and gives the voyage as 26DPP141 (IMOS: 26DPP148)."),
+    ("VALLE BIANCA", "Valle Bianca: the list's open position is San Juan (TBC), but its remarks end with Guayanilla ETS 12 Dec PM. The map stops at Guayanilla."),
+    ("VICTORY", "Victory: anchored in the Mississippi awaiting a berth at St. James (ETB 05 Dec PM, ETS 07 Dec PM). Palenque moves to 13 Dec; open 15 Dec PM (IMOS: 09 Dec)."),
+    ("HIGH CHALLENGE", "High Challenge: the list's open date is 12 Dec PM, but its remarks give ETS Barcelona 13 Dec AM; the map uses 13 Dec AM. Redelivery to owners on/around 20 Dec."),
+    ("XANTHOS", "Xanthos: the list gives ETA Macapá 01/1800LT; the map keeps the IMOS Amazon bar transit. ETB Manaus 05 PM and ETC Ita 05 PM can't both hold, so the Manaus arrival is worked out."),
+    ("MONARCA 1", "Monarca 1: IMOS has a second Port of Spain call on 02 Dec between the STS and Georgetown; the position list doesn't, so it is left out."),
+]
 
 # ----------------------------------------------------------------------------- read IMOS
 LABELS = ["CP Date", "Charterer", "Broker", "Coordinator", "Voyage Remarks", "Cargo ID", "Rate", "Option",
@@ -225,6 +300,11 @@ def build():
     as_of, voyages = read_imos(SRC)
     base = read_base()
     base_by = {B.norm(v["name"]): v for v in base["vessels"]}
+    wb_by, wb_charter = {}, {}
+    if B.XLSX.exists():   # data/positions.xlsx: particulars, open position, remarks, charter dates
+        wb_date, wb_vessels, _sire, wb_charter = B.read_workbook()
+        wb_by = {v["key"]: v for v in wb_vessels}
+        print(f"Position list {B.XLSX.name}: {wb_date}; {len(wb_vessels)} vessels")
     print(f"IMOS report as of {as_of}; {len(voyages)} voyages. Previous build: {base['source']} ({base['report_date']})")
     out, notes = [], []
     for name in VESSELS:
@@ -286,17 +366,34 @@ def build():
             print(f"  ! {name}: no particulars in the previous build")
             b = dict(name=name, segment=None, year=None, dwt=None, cubics=None, draft=None, beam=None, loa=None,
                      cargoes=None, signal=[], charter=None)
-        # what changed against the previous position list
-        old_open = parse_old_open(b.get("open_date"), end["dep"].year if end["dep"] else as_of.year)
-        if old_open and end["dep"] and abs((end["dep"].date() - old_open.date()).days) >= 1:
-            notes.append(dict(vessel=name, text=f"{name.title()}: IMOS opens {end['dep']:%d %b} at {B.PORTS[end['key']][0]}; "
-                                                f"the previous position list said {b.get('open_date')} at {b.get('open_pos')}."))
+        charter = b.get("charter")
+        w = wb_by.get(B.norm(name))
+        if w:   # newer position list: particulars and the list's own text win
+            b = dict(b, **{k: w[k] for k in ("name", "segment", "year", "dwt", "cubics", "draft", "beam", "loa", "cargoes")})
+            open_pos, open_date = w["open_pos"], w["open_date"]
+            current, remarks = w["current"] or current, w["remarks"] or remarks
+            c = wb_charter.get(B.norm(name))
+            if c:
+                charter = dict(delivery=c.get("delivery"), earliest=B.parse_charter_date(c.get("earliest")),
+                               latest=B.parse_charter_date(c.get("latest")),
+                               earliest_raw=c.get("earliest"), latest_raw=c.get("latest"))
+        if name in POSLIST:
+            stops = [dict(x) for x in POSLIST[name]]
+            here = next((x for x in stops if x["arr"] and B.t(x["arr"]) <= as_of), None)
+            if name == "VICTORY":
+                status = "At anchor (awaiting berth)"
+            elif here and here["act"] == "Port call":
+                status = "At anchorage"
+            elif here:
+                status = "In port (" + {"Load": "loading", "Discharge": "discharging"}.get(here["act"], here["act"].lower()) + ")"
+            else:
+                status = "At sea"
         print(f"  {name}: {status}; {len(stops)} calls ahead; open {open_pos} {open_date}")
 
         v = dict(name=b["name"], segment=b.get("segment"), year=b.get("year"), dwt=b.get("dwt"), cubics=b.get("cubics"),
                  draft=b.get("draft"), beam=b.get("beam"), loa=b.get("loa"), cargoes=b.get("cargoes"),
                  open_pos=open_pos, open_date=open_date, current=current, remarks=remarks,
-                 status=status, signal=b.get("signal", []), charter=b.get("charter"),
+                 status=status, signal=b.get("signal", []), charter=charter,
                  sched=dict(status=status, origin=origin["port"] if origin else None,
                             origin_dep=origin["dep"] if origin else None, stops=stops))
         out.append(v)
@@ -366,10 +463,13 @@ def build():
         notes.append(dict(vessel="MONTE TAMARO", text="Monte Tamaro: not in the IMOS report. At Jose Terminal waiting to discharge; "
                           "ETA Punta Cardon 03 Dec EAM (04:00) at 13 kn (Novum, 30 Nov). The sailing from Jose is not given, so it is "
                           "worked out from that ETA at 13 kn. The Signal track (to 20 Nov, Houston) is shown for history."))
-    notes.insert(0, dict(vessel="", text=f"Schedule from the IMOS Vessel Position Report of {as_of:%d %b %Y %H:%M}. "
-                                         "Particulars, SIRE, charter dates and the Signal AIS track are carried over from the "
-                                         f"position list of {base['report_date']}."))
-    data = dict(report_date=as_of.date().isoformat(), speed_kn=B.SPEED_KN, source=SRC.name, notes=notes,
+    notes[0:0] = [dict(vessel=v, text=t) for v, t in POSLIST_NOTES]
+    notes.insert(0, dict(vessel="", text=f"Itineraries from the Novum position list of {POSLIST_DATE}, with the IMOS Vessel Position "
+                                         f"Report of {as_of:%d %b %Y %H:%M} for times the list doesn't give. Particulars, open "
+                                         "positions, remarks and charter dates from the position list; Signal AIS track from the "
+                                         f"export of {base['report_date']}."))
+    report_date = max(as_of.date(), dt.datetime.strptime(POSLIST_DATE, "%d %b %Y").date() if POSLIST else as_of.date())
+    data = dict(report_date=report_date.isoformat(), speed_kn=B.SPEED_KN, source=SRC.name, notes=notes,
                 signal_file=base.get("signal_file"), generated=dt.datetime.now().strftime("%Y-%m-%d %H:%M"), vessels=vessels)
     html = (HERE / "template.html").read_text()
     html = html.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":"), default=str))
