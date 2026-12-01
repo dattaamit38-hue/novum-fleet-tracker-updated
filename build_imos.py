@@ -40,14 +40,14 @@ EXTRA = [
                      note="En route to Punta Cardon, ETA 05/1200LT (Novum, 30 Nov); to discharge")]),
     dict(name="MONTE TAMARO", imo="9393096", mmsi="636026194", flag="Liberia", year=2009, dwt=75.0, loa=229, beam=33,
          type="Panamax (LR1) tanker",
-         # 30 Nov (Novum): at Jose Terminal waiting to discharge; ETA Punta Cardon 03 Dec EAM at 13 kn.
-         # Last Signal day 20 Nov (Houston). Departure from Jose worked out from the ETA at 13 kn.
+         # 01 Dec (Novum): at Jose Terminal waiting to discharge; ETS Jose 02/1600LT; ETA Punta Cardon 03/1800LT.
+         # Last Signal day 20 Nov (Houston).
          status="In port (waiting to discharge)",
-         current="At Jose Terminal, waiting to discharge; ETA Punta Cardón 03 Dec EAM at 13 kn (Novum, 30 Nov)",
-         stops=[dict(port="Jose", arr=None, dep=None, act="Discharge", voy="", tbc=True, alongside=True,
-                     note="At Jose Terminal waiting to discharge (Novum, 30 Nov); ETS not given"),
-                dict(port="PuntaCardon", arr="2026-12-03T04:00", dep=None, act="Port call", voy="", tbc=False, speed=13,
-                     note="ETA Punta Cardon 03 Dec EAM at 13 kn (Novum, 30 Nov)")]),
+         current="At Jose Terminal, waiting to discharge; ETS 02 Dec 16:00 LT; ETA Punta Cardón 03 Dec 18:00 LT (Novum, 01 Dec)",
+         stops=[dict(port="Jose", arr=None, dep="2026-12-02T16:00", act="Discharge", voy="", tbc=False, alongside=True,
+                     note="At Jose Terminal waiting to discharge; ETS 02/1600LT (Novum, 01 Dec)"),
+                dict(port="PuntaCardon", arr="2026-12-03T18:00", dep=None, act="Port call", voy="", tbc=False,
+                     note="ETA Punta Cardon 03/1800LT (Novum, 01 Dec)")]),
 ]
 
 # ----------------------------------------------------------------------------- ports and routes IMOS adds
@@ -474,8 +474,8 @@ def build():
                           "(Novum, 30 Nov). Last Signal position 29 Nov in the Delaware River; the departure time is not reported, "
                           "so it is worked out from the ETA at 12 kn."))
         notes.append(dict(vessel="MONTE TAMARO", text="Monte Tamaro: not in the IMOS report. At Jose Terminal waiting to discharge; "
-                          "ETA Punta Cardon 03 Dec EAM (04:00) at 13 kn (Novum, 30 Nov). The sailing from Jose is not given, so it is "
-                          "worked out from that ETA at 13 kn. The Signal track (to 20 Nov, Houston) is shown for history."))
+                          "ETS Jose 02 Dec 16:00 LT, ETA Punta Cardon 03 Dec 18:00 LT (Novum, 01 Dec). That is about 400 nm in 26 h, "
+                          "roughly 15.5 kn. The Signal track (to 20 Nov, Houston) is shown for history."))
     notes[0:0] = [dict(vessel=v, text=t) for v, t in POSLIST_NOTES]
     notes.insert(0, dict(vessel="", text=f"Itineraries from the Novum position list of {POSLIST_DATE}, with the IMOS Vessel Position "
                                          f"Report of {as_of:%d %b %Y %H:%M} for times the list doesn't give. Particulars, open "
