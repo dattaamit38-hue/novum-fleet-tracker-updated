@@ -261,11 +261,14 @@ def read_signal(path):
     return out
 
 
-def merge_signal(old, new):
-    """Daily Signal rows, one per day; the newer export wins on days both have."""
+# Signal days left out on Novum's instruction (vessel, day): a bad fix that distorts the projected track.
+SIGNAL_SKIP = {("ASOPOS", "2026-12-01")}
+
+def merge_signal(old, new, name=""):
+    """Daily Signal rows, one per day; the newer export wins on days both have. Days in SIGNAL_SKIP are dropped."""
     by_day = {r["day"]: r for r in old}
     by_day.update({r["day"]: r for r in new})
-    return [by_day[d] for d in sorted(by_day)]
+    return [by_day[d] for d in sorted(by_day) if (name, d) not in SIGNAL_SKIP]
 
 
 # ----------------------------------------------------------------------------- previous build
@@ -413,7 +416,7 @@ def build():
         v = dict(name=b["name"], segment=b.get("segment"), year=b.get("year"), dwt=b.get("dwt"), cubics=b.get("cubics"),
                  draft=b.get("draft"), beam=b.get("beam"), loa=b.get("loa"), cargoes=b.get("cargoes"),
                  open_pos=open_pos, open_date=open_date, current=current, remarks=remarks,
-                 status=status, signal=merge_signal(b.get("signal", []), sig_new.get(B.norm(name), [])), charter=charter,
+                 status=status, signal=merge_signal(b.get("signal", []), sig_new.get(B.norm(name), []), name), charter=charter,
                  sched=dict(status=status, origin=origin["port"] if origin else None,
                             origin_dep=origin["dep"] if origin else None, stops=stops))
         out.append(v)
