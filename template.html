@@ -692,6 +692,12 @@ function projected(v, t) {
           : `Waiting${g.stop.dest ? " off " + g.stop.dest : ""} per AIS. ${g.stop.etb ? `ETB ${fDT(g.stop.etb)}` : `ETB TBC, assumed ${fDT(g.stop.berth)} (ETA + 12 h)`}${g.stop.ets ? `, ETS ${fDT(g.stop.ets)}` : ""}` };
       if (g.kind === "port" && g.stop.act === "AIS fix") { const nx = segs[segs.indexOf(g) + 1], hd = nx && nx.path ? along(nx.path, 0).hdg : null;
         return { state: "sea", ll: [g.stop.lat, g.stop.lon], hdg: hd, text: `At sea, reported AIS position (${fDT(g.t0)})`, seg: g }; }
+      if (g.kind === "port" && g.stop.drift) {   // STS while slowly steaming: dead reckoning from the reported position
+        const d = g.stop.drift, d0 = T(d.t).getTime(), nm = Math.max(0, Math.min(t, b) - d0) / HOUR * d.kn, h = d.hdg * Math.PI / 180;
+        const la = d.lat + nm * Math.cos(h) / 60, lo = d.lon + nm * Math.sin(h) / 60 / Math.cos((la + d.lat) / 2 * Math.PI / 180);
+        return { state: "sea", ll: [la, lo], hdg: t >= d0 ? d.hdg : null, seg: g,
+          text: `${g.stop.act} north of Trinidad, steaming slowly NE (${d.kn} kn, course ${String(d.hdg).padStart(3, "0")}°; reported ${fDT(new Date(d0))})` };
+      }
       if (g.kind === "port") return { state: "port", ll: [g.stop.lat, g.stop.lon], hdg: null, text: `${g.stop.act === "Transit" ? "Passing" : "At"} ${g.stop.name}`, seg: g };
       const f = (t - a) / (b - a), p = along(g.path, f);
       const fromFix = /position \d|^AIS position/.test(g.from);
