@@ -56,6 +56,9 @@ B.PORTS.update({
     "PuntaCardon": ("Punta Cardón, VE", 11.62, -70.22),
     "Jose":        ("Jose Terminal, VE", 10.11, -64.85),
     "SanJuan":     ("San Juan, PR", 18.47, -66.11),
+    "StEustatius": ("St. Eustatius", 17.48, -62.98),
+    "Cristobal":   ("Cristóbal (Panama Canal), PA", 9.36, -79.91),
+    "Balboa":      ("Balboa (Panama Canal), PA", 8.95, -79.57),
     "Kingston": ("Kingston, JM", 17.95, -76.82),
     "StJames":  ("St. James, LA", 30.03, -90.85),
 })
@@ -96,6 +99,12 @@ B.ROUTES.update({
     ("Guayanilla", "SanJuan"): [(17.98, -66.77), (17.9, -67.0), (17.95, -67.35), (18.3, -67.5), (18.62, -67.3),
                                 (18.6, -66.6), (18.5, -66.2), (18.47, -66.11)],
     ("SanJuan", "NYH"): [(18.47, -66.11), (18.75, -66.3), (20.0, -68.3)] + B.GUAY_NYH[B.GUAY_NYH.index((20.0, -68.3)) + 1:],
+    # Guayanilla -> south of Vieques, between St. Croix and St. Thomas -> St. Eustatius -> Panama Canal
+    ("Guayanilla", "StEustatius"): [(17.98, -66.77), (17.85, -65.6), (18.0, -64.9), (17.95, -64.0), (17.45, -63.2),
+                                    (17.48, -62.98)],
+    ("StEustatius", "Cristobal"): [(17.48, -62.98), (17.0, -63.5), (15.0, -68.0), (13.0, -74.0), (11.0, -78.0),
+                                   (9.6, -79.85), (9.36, -79.91)],
+    ("Cristobal", "Balboa"): [(9.36, -79.91), (9.27, -79.92), (9.12, -79.73), (9.0, -79.6), (8.95, -79.57)],
     # Jose -> along the Venezuelan coast, south of Bonaire and Curacao, round Cabo San Roman -> Punta Cardon
     ("Jose", "PuntaCardon"): [(10.11, -64.85), (10.4, -64.95), (10.6, -65.6), (10.9, -66.6), (11.0, -67.5),
                               (11.3, -68.3), (11.75, -68.9), (12.0, -69.4), (12.35, -69.9), (12.3, -70.25),
@@ -108,7 +117,7 @@ B.ROUTES.update({
 # the IMOS ones ahead of the report; the IMOS origin (last port sailed) is kept. Times are local time as written:
 # AM=08:00, PM=16:00, LPM=18:00, EAM=04:00, Noon=12:00. "(IMOS)" marks a time the list doesn't give, taken from IMOS.
 # arr/dep None: worked out at 12 kn from the next/previous call.
-POSLIST_DATE = "02 Dec 2026"
+POSLIST_DATE = "04 Dec 2026"
 POSLIST = {
     "ASOPOS": [
         dict(port="Guayanilla", arr="2026-12-05T18:00", etb="2026-12-05T22:00", dep="2026-12-07T08:00", act="Discharge",
@@ -120,63 +129,73 @@ POSLIST = {
         dict(port="Guayanilla", arr="2026-12-21T16:00", dep="2026-12-23T12:00", act="Discharge", voy="Next voyage", tbc=True,
              note="ETA Guayanilla 21/PM; open 23 Dec (TBC)")],
     "VALLE BIANCA": [
-        dict(port="Itacoatiara", arr="2026-11-26T17:24", dep="2026-12-02T15:00", act="Load", alongside=True, voy="26DPP132",
-             tbc=False, note="Completed loading at Itacoatiara; ETS 02 Dec (time from IMOS)"),
+        dict(port="Itacoatiara", arr="2026-11-26T17:24", dep="2026-12-02T15:00", act="Load", voy="26DPP132",
+             tbc=False, note="Completed loading at Itacoatiara; sailed 02 Dec (time from IMOS)"),
         dict(port="BarraNorte", arr="2026-12-05T04:32", dep="2026-12-05T10:32", act="Transit", voy="26DPP132", tbc=False,
-             note="Amazon bar (IMOS; not in the position list)"),
-        dict(port="Guayanilla", arr="2026-12-10T09:13", dep="2026-12-12T16:00", act="Discharge", voy="26DPP132", tbc=True,
-             note="ETA 10 Dec (time from IMOS); ETS 12/PM")],
+             note="Transiting the Amazon outbound; bar crossing (IMOS time)"),
+        dict(port="Guayanilla", arr="2026-12-10T13:00", dep="2026-12-12T10:00", act="Discharge", voy="26DPP132", tbc=False,
+             note="ETA Guayanilla 10/1300LT; ETS 12/1000LT"),
+        dict(port="StEustatius", arr="2026-12-13T03:00", dep="2026-12-15T04:00", act="Port call", voy="Next voyage", tbc=True,
+             note="ETA St. Eustatius 13/0300LT (TBC); ETS 15/EAM"),
+        dict(port="Cristobal", arr="2026-12-18T16:00", dep=None, act="Transit", voy="Next voyage", tbc=True,
+             note="ETA Cristobal 18/PM; Panama Canal transit (about 2 days' waiting allowed)"),
+        dict(port="Balboa", arr="2026-12-20T16:00", dep="2026-12-22T12:00", act="Port call", voy="Next voyage", tbc=True,
+             note="ETA Balboa 20/PM (TBC, allowing 2 days' waiting); open 22 Dec (TBC)")],
     "VALVERDE": [
         dict(port="Dongying", arr="2026-12-27T11:00", dep="2026-12-29T11:00", act="Discharge", voy="26DPP142", tbc=True,
              note="ETA 27 Dec 1100LT; open 29 Dec (TBC, time from IMOS)")],
     "XANTHOS": [
         dict(port="BarraNorte", arr="2026-12-01T02:00", dep="2026-12-01T14:00", act="Transit", voy="26DPP129", tbc=False,
-             note="Amazon bar (IMOS); the position list gives ETA Macapá 01/1800LT"),
-        dict(port="Manaus", arr="2026-12-04T16:00", dep="2026-12-09T08:00", act="Discharge", voy="26DPP129", tbc=False,
-             note="In pilotage inbound; discharging at Manaus. ETA 04 PM; ETC 08 AM; ETS after washing 09 AM"),
-        dict(port="Itacoatiara", arr="2026-12-09T16:00", dep="2026-12-15T16:00", act="Load", voy="26DPP150", tbc=False,
-             note="Wash and backload Bretana; ETA 09 PM; ETS 15 PM"),
-        dict(port="Guayanilla", arr="2026-12-23T08:00", dep="2026-12-25T12:00", act="Discharge", voy="26DPP150", tbc=True,
-             note="ETA Guayanilla (TBC) 23 AM; open 25 Dec (TBC)")],
+             note="Amazon bar inbound (IMOS time)"),
+        dict(port="Manaus", arr="2026-12-04T13:00", dep="2026-12-09T16:00", act="Discharge", voy="26DPP129", tbc=False,
+             note="Discharging at Manaus. ETA 04/1300LT; ETC 08 AM; ready to load 09 PM; ETS after washing 09 PM"),
+        dict(port="Itacoatiara", arr="2026-12-10T16:00", dep="2026-12-17T08:00", act="Load", voy="26DPP150", tbc=False,
+             note="Backload Bretana; ETA Ita 10 PM; ETS 17 AM"),
+        dict(port="BarraNorte", arr="2026-12-19T08:00", dep="2026-12-19T08:00", act="Transit", voy="26DPP150", tbc=False,
+             note="Tidal window at Barra Norte 19 AM (earliest crossing)"),
+        dict(port="Guayanilla", arr="2026-12-26T08:00", dep="2026-12-28T12:00", act="Discharge", voy="26DPP150", tbc=True,
+             note="ETA Guayanilla 26 AM (TBC); open 28 Dec (TBC)")],
     "VICTORY": [
-        dict(port="StJames", arr="2026-11-29T19:00", etb="2026-12-05T16:00", dep="2026-12-07T08:00", act="Load",
-             voy="26DPP157", tbc=False, note="Anchored in the river awaiting berthing prospects; ETB St. James 05/PM; ETS 07/AM"),
-        dict(port="Palenque", arr="2026-12-12T16:00", dep="2026-12-14T16:00", act="Discharge", voy="26DPP157", tbc=True,
-             note="ETA Palenque 12 Dec PM (TBC); open 14 Dec PM")],
+        dict(port="StJames", arr="2026-11-29T19:00", etb="2026-12-06T08:00", dep="2026-12-07T12:00", act="Load",
+             voy="26DPP157", tbc=False, note="Anchored in the river awaiting berthing prospects; ETB St. James 06/AM; ETS 07/1200LT"),
+        dict(port="Palenque", arr="2026-12-12T15:00", dep="2026-12-14T16:00", act="Discharge", voy="26DPP157", tbc=False,
+             note="ETA Palenque 12/1500LT; open 14 Dec PM")],
     "HIGH CHALLENGE": [
-        dict(port="Valencia", arr="2026-12-09T20:00", etb=None, dep="2026-12-11T04:00", act="Discharge",
-             voy="26DPP151", tbc=True, note="Part discharge; ETA 09/2000LT; ETB (earliest) 09/LPM, before the ETA, so ETB TBC; ETS 11/EAM (TBC)"),
-        dict(port="Barcelona", arr="2026-12-11T16:00", dep="2026-12-13T08:00", act="Discharge", voy="26DPP151", tbc=True,
-             note="ETA 11/PM (TBC); ETS 13/AM. Next voyage: load Barcelona, discharge Skikda (TBC); "
-                  "redelivery to owners on/around 20 Dec")],
+        dict(port="Valencia", arr="2026-12-09T20:00", etb=None, dep="2026-12-10T20:00", act="Discharge",
+             voy="26DPP151", tbc=False, note="Part discharge; ETA 09/2000LT; ETB 09/LPM (before the ETA, so ETB TBC); ETS 10/2000LT"),
+        dict(port="Barcelona", arr="2026-12-11T09:00", dep="2026-12-12T20:00", act="Discharge", voy="26DPP151", tbc=True,
+             note="ETA 11/0900LT (TBC); ETS 12/2000LT (TBC). Next voyage: load Barcelona, discharge Skikda (TBC); "
+                  "redelivery to owners on/around 25 Dec")],
     "ATA VOYAGER": [
-        dict(port="TTSTS", arr="2026-12-01T19:00", dep="2026-12-03T18:00", act="STS", alongside=True, voy="26DPP158", tbc=True,
-             note="STS ops suspended due to mooring incident; another attempt 03/AM; ETS 03/LPM (AGW)"),
-        dict(port="Georgetown", arr="2026-12-05T12:00", dep="2026-12-06T11:00", act="Discharge", voy="26DPP158", tbc=True,
-             note="ETA Georgetown 05/Noon; open 06 Dec (TBC, time from IMOS)")],
+        dict(port="TTSTS", arr="2026-12-01T19:00", dep="2026-12-05T08:00", act="STS", alongside=True, voy="26DPP158", tbc=True,
+             note="Conducting STS off T&T; ETS 05/0700LT (AGW), also given as 05/0800LT (AGW)"),
+        dict(port="Georgetown", arr="2026-12-06T20:00", dep="2026-12-08T12:00", act="Discharge", voy="26DPP158", tbc=True,
+             note="ETA Georgetown 06/2000LT; open 08 Dec (TBC)")],
     "MONARCA 1": [
-        dict(port="PortOfSpain", arr="2026-11-26T11:53", dep=None, act="Port call", alongside=True, voy="", tbc=False,
-             note="At Port of Spain anchorage"),
-        dict(port="TTSTS", arr="2026-12-02T04:00", dep="2026-12-04T08:00", act="STS", alongside=True, voy="", tbc=True,
-             note="STS ops suspended due to mooring incident; another attempt 03/AM (AGW); ETS 04/AM"),
-        dict(port="Georgetown", arr="2026-12-05T18:00", dep="2026-12-07T12:00", act="Discharge", voy="", tbc=True,
-             note="ETA Georgetown 05/LPM (TBC); open 07 Dec (TBC)")],
+        dict(port="PortOfSpain", arr="2026-11-26T11:53", dep=None, act="Port call", voy="26DPP143", tbc=False,
+             note="Port of Spain anchorage"),
+        dict(port="TTSTS", arr="2026-12-02T04:00", dep="2026-12-05T07:00", act="STS", alongside=True, voy="26DPP143", tbc=True,
+             note="Conducting STS off T&T; ETS 05/0700LT (AGW)"),
+        dict(port="PortOfSpain", arr=None, dep="2026-12-05T14:00", act="Port call", voy="26DPP143", tbc=True,
+             note="Drop pilot and gauging; ETS Port of Spain 05/1400LT (AGW)"),
+        dict(port="Georgetown", arr="2026-12-07T06:00", dep="2026-12-09T12:00", act="Discharge", voy="26DPP143", tbc=True,
+             note="ETA Georgetown 07/0600LT; open 09 Dec (TBC)")],
 }
 POSLIST_STATUS = {   # where the list's remarks say more than the times do
-    "VALLE BIANCA": "In port (loading completed)",
-    "XANTHOS": "In pilotage, inbound Amazon River",
+    "VALLE BIANCA": "At sea, outbound Amazon River",
+    "XANTHOS": "Arriving Manaus to discharge",
     "VICTORY": "At anchor (awaiting berth)",
-    "ATA VOYAGER": "At T&T offshore (STS suspended)",
-    "MONARCA 1": "At T&T offshore (STS suspended)",
+    "ATA VOYAGER": "At T&T offshore (STS in progress)",
+    "MONARCA 1": "At T&T offshore (STS in progress)",
 }
 POSLIST_NOTES = [
-    ("ASOPOS", "Asopos: the position list adds a San Juan discharge (07–09 Dec) that IMOS doesn't have, and gives the voyage as 26DPP141 (IMOS: 26DPP148)."),
-    ("VALLE BIANCA", "Valle Bianca: the list's open position is San Juan (TBC), but its remarks end with Guayanilla ETS 12 Dec PM. The map stops at Guayanilla."),
-    ("VICTORY", "Victory: anchored in the Mississippi awaiting a berth at St. James (ETB 05 Dec PM, ETS 07 Dec AM). ETA Palenque 12 Dec PM; open 14 Dec PM (IMOS: 09 Dec)."),
-    ("HIGH CHALLENGE", "High Challenge: the list's open date is 12 Dec PM, but its remarks give ETS Barcelona 13 Dec AM; the map uses 13 Dec AM. ETB Valencia (09 LPM) is before its ETA (09/2000LT), so the ETB is treated as TBC. Redelivery to owners on/around 20 Dec."),
-    ("XANTHOS", "Xanthos: now discharging at Manaus only (the 30 Nov list had a first discharge at Itacoatiara). The Amazon bar transit on 01 Dec is from IMOS."),
-    ("ATA VOYAGER", "Ata Voyager: STS at T&T offshore suspended after a mooring incident; retry 03 Dec AM. Georgetown ETA moves to 05 Dec noon, but the list still gives open 06 Dec (TBC), so the map keeps 06 Dec 11:00 (IMOS time)."),
-    ("MONARCA 1", "Monarca 1: STS at T&T offshore suspended after a mooring incident; retry 03 Dec AM, ETS 04 Dec AM. The list's open date stays 07 Dec (TBC)."),
+    ("ASOPOS", "Asopos: the position list has a San Juan discharge (07–09 Dec) that IMOS doesn't have, and gives the voyage as 26DPP141 (IMOS: 26DPP148)."),
+    ("VALLE BIANCA", "Valle Bianca: the list says 'sailed Guayanilla', read as sailed Itacoatiara (the ship is outbound on the Amazon, ETA Guayanilla 10 Dec). Next voyage: St. Eustatius (TBC), then the Panama Canal; Balboa ETA 20 Dec allows 2 days' waiting; open Balboa 22 Dec (TBC, shown at noon)."),
+    ("VICTORY", "Victory: anchored in the Mississippi awaiting a berth at St. James (ETB 06 Dec AM, ETS 07 Dec 12:00). ETA Palenque 12 Dec 15:00; open 14 Dec PM."),
+    ("HIGH CHALLENGE", "High Challenge: ETB Valencia (09 LPM) is before its ETA (09/2000LT), so the ETB is treated as TBC. Redelivery to owners now on/around 25 Dec (was 20 Dec)."),
+    ("XANTHOS", "Xanthos: discharging at Manaus only. Departure from Itacoatiara 17 Dec AM is timed for the tidal window at Barra Norte (19 Dec AM); Guayanilla ETA 26 Dec, open 28 Dec."),
+    ("ATA VOYAGER", "Ata Voyager: STS off T&T under way; the list gives ETS twice (05/0700LT and 05/0800LT, both AGW); the map uses 08:00. Open 08 Dec (TBC), shown at noon."),
+    ("MONARCA 1", "Monarca 1: STS off T&T under way, ETS 05/0700LT; then Port of Spain to drop the pilot and gauge, ETS 05/1400LT. Voyage now given as 26DPP143. Open 09 Dec (TBC), shown at noon."),
 ]
 
 # ----------------------------------------------------------------------------- read IMOS
