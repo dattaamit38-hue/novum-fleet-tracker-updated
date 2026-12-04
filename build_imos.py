@@ -12,7 +12,7 @@ What comes from where:
 
 Needs: pip install beautifulsoup4 lxml openpyxl
 """
-import json, re, sys, datetime as dt
+import json, math, re, sys, datetime as dt
 from pathlib import Path
 from bs4 import BeautifulSoup
 
@@ -55,6 +55,7 @@ B.PORTS.update({
     "Delaware":    ("Delaware River (Marcus Hook), US", 39.81, -75.40),
     "PuntaCardon": ("Punta Cardón, VE", 11.62, -70.22),
     "Jose":        ("Jose Terminal, VE", 10.11, -64.85),
+    "TTSTSN":      ("STS north of Trinidad", 11.26, -61.53),
     "SanJuan":     ("San Juan, PR", 18.47, -66.11),
     "StEustatius": ("St. Eustatius", 17.48, -62.98),
     "Cristobal":   ("Cristóbal (Panama Canal), PA", 9.36, -79.91),
@@ -82,6 +83,12 @@ GEO_STX = [(6.81, -58.16), (6.85, -58.17), (7.2, -58.2), (8.5, -58.6), (10.9, -5
 GEO_POS2 = [(6.81, -58.16)] + B.GEO_POS[1:]
 B.ROUTES.update({
     ("TTSTS", "PortOfSpain"): B.rev(B.POS_STS),
+    # STS north of Trinidad (Signal, 04 Dec): the first point is replaced by where each ship's NE drift ends
+    ("TTSTSN", "Georgetown"): [(11.26, -61.53), (10.5, -59.8)] + B.STS_GEO[B.STS_GEO.index((10.5, -59.8)) + 1:],
+    ("TTSTSN", "PortOfSpain"): [(11.26, -61.53), (10.85, -61.6), (10.70, -61.82), (10.62, -61.72), (10.65, -61.52)],
+    ("StCroix", "TTSTSN"): [(17.69, -64.74), (16.0, -63.6), (13.5, -62.3), (12.0, -61.8), (11.26, -61.53)],
+    ("PortOfSpain", "TTSTSN"): [(10.65, -61.52), (10.62, -61.72), (10.70, -61.82), (10.85, -61.6), (11.05, -61.55), (11.26, -61.53)],
+    ("TTSTS", "TTSTSN"): [(10.55, -61.72), (10.62, -61.72), (10.70, -61.82), (10.85, -61.6), (11.05, -61.55), (11.26, -61.53)],
     ("PortOfSpain", "Georgetown"): B.rev(GEO_POS2),
     ("Georgetown", "PortOfSpain"): GEO_POS2,
     ("Georgetown", "StCroix"): GEO_STX,
@@ -167,15 +174,19 @@ POSLIST = {
              note="ETA 11/0900LT (TBC); ETS 12/2000LT (TBC). Next voyage: load Barcelona, discharge Skikda (TBC); "
                   "redelivery to owners on/around 25 Dec")],
     "ATA VOYAGER": [
-        dict(port="TTSTS", arr="2026-12-01T19:00", dep="2026-12-05T08:00", act="STS", alongside=True, voy="26DPP158", tbc=True,
-             note="Conducting STS off T&T; ETS 05/0700LT (AGW), also given as 05/0800LT (AGW)"),
+        dict(port="TTSTSN", arr="2026-12-01T19:00", dep="2026-12-05T08:00", act="STS", alongside=True, voy="26DPP158", tbc=True,
+             drift=dict(t="2026-12-04T15:46", lat=11.26, lon=-61.53, hdg=36, kn=3.9),
+             note="Conducting STS north of Trinidad, steaming slowly NE (Signal 04/1546: 3.9 kn, course 036); "
+                  "ETS 05/0700LT (AGW), also given as 05/0800LT (AGW)"),
         dict(port="Georgetown", arr="2026-12-06T20:00", dep="2026-12-08T12:00", act="Discharge", voy="26DPP158", tbc=True,
              note="ETA Georgetown 06/2000LT; open 08 Dec (TBC)")],
     "MONARCA 1": [
         dict(port="PortOfSpain", arr="2026-11-26T11:53", dep=None, act="Port call", voy="26DPP143", tbc=False,
              note="Port of Spain anchorage"),
-        dict(port="TTSTS", arr="2026-12-02T04:00", dep="2026-12-05T07:00", act="STS", alongside=True, voy="26DPP143", tbc=True,
-             note="Conducting STS off T&T; ETS 05/0700LT (AGW)"),
+        dict(port="TTSTSN", arr="2026-12-02T04:00", dep="2026-12-05T07:00", act="STS", alongside=True, voy="26DPP143", tbc=True,
+             drift=dict(t="2026-12-04T15:46", lat=11.25, lon=-61.54, hdg=36, kn=3.9),
+             note="Conducting STS alongside Ata Voyager north of Trinidad, steaming slowly NE (Signal 04/1546: 3.9 kn, course 036); "
+                  "ETS 05/0700LT (AGW)"),
         dict(port="PortOfSpain", arr=None, dep="2026-12-05T14:00", act="Port call", voy="26DPP143", tbc=True,
              note="Drop pilot and gauging; ETS Port of Spain 05/1400LT (AGW)"),
         dict(port="Georgetown", arr="2026-12-07T06:00", dep="2026-12-09T12:00", act="Discharge", voy="26DPP143", tbc=True,
@@ -185,8 +196,8 @@ POSLIST_STATUS = {   # where the list's remarks say more than the times do
     "VALLE BIANCA": "At sea, outbound Amazon River",
     "XANTHOS": "Arriving Manaus to discharge",
     "VICTORY": "At anchor (awaiting berth)",
-    "ATA VOYAGER": "At T&T offshore (STS in progress)",
-    "MONARCA 1": "At T&T offshore (STS in progress)",
+    "ATA VOYAGER": "STS north of Trinidad, steaming slowly NE",
+    "MONARCA 1": "STS north of Trinidad, steaming slowly NE",
 }
 POSLIST_NOTES = [
     ("ASOPOS", "Asopos: the position list has a San Juan discharge (07–09 Dec) that IMOS doesn't have, and gives the voyage as 26DPP141 (IMOS: 26DPP148)."),
@@ -194,8 +205,8 @@ POSLIST_NOTES = [
     ("VICTORY", "Victory: anchored in the Mississippi awaiting a berth at St. James (ETB 06 Dec AM, ETS 07 Dec 12:00). ETA Palenque 12 Dec 15:00; open 14 Dec PM."),
     ("HIGH CHALLENGE", "High Challenge: ETB Valencia (09 LPM) is before its ETA (09/2000LT), so the ETB is treated as TBC. Redelivery to owners now on/around 25 Dec (was 20 Dec)."),
     ("XANTHOS", "Xanthos: discharging at Manaus only. Departure from Itacoatiara 17 Dec AM is timed for the tidal window at Barra Norte (19 Dec AM); Guayanilla ETA 26 Dec, open 28 Dec."),
-    ("ATA VOYAGER", "Ata Voyager: STS off T&T under way; the list gives ETS twice (05/0700LT and 05/0800LT, both AGW); the map uses 08:00. Open 08 Dec (TBC), shown at noon."),
-    ("MONARCA 1", "Monarca 1: STS off T&T under way, ETS 05/0700LT; then Port of Spain to drop the pilot and gauge, ETS 05/1400LT. Voyage now given as 26DPP143. Open 09 Dec (TBC), shown at noon."),
+    ("ATA VOYAGER", "Ata Voyager: STS off T&T under way; the list gives ETS twice (05/0700LT and 05/0800LT, both AGW); the map uses 08:00. Open 08 Dec (TBC), shown at noon. Position from Signal (04 Dec 15:46): about 11.26N 61.53W, 3.9 kn on course 036; the map moves both STS ships NE at that speed until the ETS (about 60 nm, to near 12.1N 60.9W)."),
+    ("MONARCA 1", "Monarca 1: STS off T&T under way, ETS 05/0700LT; then Port of Spain to drop the pilot and gauge, ETS 05/1400LT. Voyage now given as 26DPP143. Open 09 Dec (TBC), shown at noon. Alongside Ata Voyager, steaming NE at 3.9 kn (Signal, 04 Dec). From where the STS ends, Port of Spain is about 100 nm, so at 12 kn it arrives about 16:45 and the map moves its Port of Spain ETS from 14:00 to about 18:45."),
 ]
 
 # ----------------------------------------------------------------------------- read IMOS
@@ -448,14 +459,25 @@ def build():
         for s in stops:
             s["name"], s["lat"], s["lon"] = B.PORTS[s["port"]]
             s["est_dep"] = s["est_arr"] = False
+            if s.get("drift"):   # slow steaming during the STS: the stop marker sits where the drift starts
+                s["lat"], s["lon"] = s["drift"]["lat"], s["drift"]["lon"]
         legs = []
         for i in range(len(stops) - 1):
             a, c = stops[i], stops[i + 1]
-            p = B.route(a["port"], c["port"]); d = B.path_nm(p)
+            p = B.route(a["port"], c["port"])
+            if a.get("drift") and a["dep"]:   # the next leg starts where the NE drift ends at the ETS
+                dr = a["drift"]; nm = max(0, (B.t(a["dep"]) - B.t(dr["t"])).total_seconds() / 3600) * dr["kn"]
+                h = math.radians(dr["hdg"]); la = dr["lat"] + nm * math.cos(h) / 60
+                lo = dr["lon"] + nm * math.sin(h) / 60 / math.cos(math.radians((la + dr["lat"]) / 2))
+                dr["end_lat"], dr["end_lon"] = round(la, 3), round(lo, 3); p[0] = [dr["end_lat"], dr["end_lon"]]
+                print(f"  {v['name']}: STS drift ends {la:.2f}, {lo:.2f} ({nm:.0f} nm)")
+            d = B.path_nm(p)
             if a["dep"] is None and c["arr"]:
                 a["dep"], a["est_dep"] = B.iso(B.t(c["arr"]) - dt.timedelta(hours=d / B.SPEED_KN)), True
             if c["arr"] is None and a["dep"]:
                 c["arr"], c["est_arr"] = B.iso(B.t(a["dep"]) + dt.timedelta(hours=d / B.SPEED_KN)), True
+                if c["dep"] and B.t(c["dep"]) < B.t(c["arr"]) + dt.timedelta(hours=2):   # keep 2 h in port
+                    c["dep"], c["est_dep"] = B.iso(B.t(c["arr"]) + dt.timedelta(hours=2)), True
             legs.append(dict(path=p, nm=round(d)))
         origin = None
         if sched["origin"] and stops:
