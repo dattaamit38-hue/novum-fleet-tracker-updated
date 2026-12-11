@@ -50,14 +50,15 @@ EXTRA = [
          # 10 Dec (operations update): all fast Punta Cardón 06 Dec AM, loaded 06-08 Dec, sailed 10 Dec 01:30 LT,
          # ETA Texas City 16 Dec. Cargo details stay in the internal page only.
          status="At sea, to Texas City",
-         current="Sailed Punta Cardón 10 Dec 01:30 LT; ETA Texas City 16 Dec (ops update, 10 Dec)",
+         current="Sailed Punta Cardón 10 Dec 01:30 LT; noon 11 Dec 15°16'N 076°18'W, 12.0 kn, 1,379 nm to go; "
+                 "ETA Texas City (Galveston pilot) 16 Dec 00:01 LT (master, 11 Dec)",
          stops=[dict(port="Jose", arr=None, dep="2026-12-02T16:00", act="Discharge", voy="", tbc=False,
                      note="Jose Terminal; ETS 02/1600LT (Novum, 01 Dec)"),
                 dict(port="PuntaCardon", arr="2026-12-03T21:00", etb="2026-12-06T08:00", dep="2026-12-10T01:30", act="Load",
                      voy="26DPP154", tbc=False,
                      note="Arrived Cardón 03/2100LT; all fast 06 AM; loading 06/2036LT to 08 Dec; sailed 10/0130LT"),
-                dict(port="TexasCity", arr="2026-12-16T12:00", dep=None, act="Discharge", voy="26DPP154", tbc=True,
-                     note="ETA Texas City 16 Dec (no time given, shown at noon)")])
+                dict(port="TexasCity", arr="2026-12-16T00:01", dep=None, act="Discharge", voy="26DPP154", tbc=False,
+                     note="ETA Galveston pilot 16 Dec 00:01 LT (master's daily, 11 Dec)")])
 ]
 
 # ----------------------------------------------------------------------------- ports and routes IMOS adds
@@ -271,17 +272,17 @@ POSLIST_NOTES = [
 # Latest noon reports from the vessels (Outlook, 10 Dec 2026). Times UTC; positions as reported.
 # eta: the master's own ETA for the next port, local time as written in the report.
 NOON_REPORTS = {
-    "ASOPOS": dict(time="2026-12-10T17:00:00Z", lat=25.368, lon=-73.028, sog=13.6, hdg=320, cond="Ballast", where="At sea",
+    "ASOPOS": dict(time="2026-12-11T17:00:00Z", lat=29.728, lon=-74.815, sog=3.5, hdg=None, cond="Ballast", where="At sea (NW 8, 4 m sea; 24 h average 12.5 kn)",
                    eta="New York 13 Dec 14:00 LT", eta_iso="2026-12-13T14:00", eta_port="NYH"),
-    "VALLE BIANCA": dict(time="2026-12-10T16:00:00Z", lat=17.881, lon=-66.784, sog=0.0, hdg=193, cond="Laden", where="In port, Guayanilla"),
+    "VALLE BIANCA": dict(time="2026-12-11T16:00:00Z", lat=17.983, lon=-66.750, sog=0.0, hdg=67, cond="Laden", where="In port, Guayanilla (berth 4)"),
     "VALVERDE": dict(time="2026-12-10T22:00:00Z", lat=11.498, lon=-146.360, sog=13.3, hdg=291, cond="Laden", where="At sea",
                      eta="Dongying 28 Dec 09:00 LT (report also says ETA Ningbo 27 Dec 12:00 LT)", eta_iso="2026-12-28T09:00", eta_port="Dongying"),
-    "VICTORY": dict(time="2026-12-10T16:00:00Z", lat=17.238, lon=-76.238, sog=13.0, hdg=97, cond="Laden", where="At sea",
+    "VICTORY": dict(time="2026-12-11T16:00:00Z", lat=17.278, lon=-71.227, sog=12.2, hdg=47, cond="Laden", where="At sea",
                     eta="Palenque 11 Dec 19:00 LT", eta_iso="2026-12-11T19:00", eta_port="Palenque"),
-    "HIGH CHALLENGE": dict(time="2026-12-10T11:00:00Z", lat=39.404, lon=-0.260, sog=0.0, hdg=None, cond="Laden", where="In port, Valencia",
-                           eta="ETD Valencia 11 Dec 20:00 LT", eta_iso="2026-12-11T20:00", eta_port="Valencia", eta_kind="ETD"),
-    "ATA VOYAGER": dict(time="2026-12-10T16:00:00Z", lat=11.510, lon=-59.487, sog=9.9, hdg=334, cond="Ballast", where="At sea",
-                        eta="St. Croix 12 Dec 12:00 LT", eta_iso="2026-12-12T12:00", eta_port="StCroix"),
+    "HIGH CHALLENGE": dict(time="2026-12-11T11:00:00Z", lat=39.404, lon=-0.260, sog=0.0, hdg=None, cond="Laden", where="In port, Valencia",
+                           eta="ETD Valencia 12 Dec 20:00 LT", eta_iso="2026-12-12T20:00", eta_port="Valencia", eta_kind="ETD"),
+    "ATA VOYAGER": dict(time="2026-12-11T16:00:00Z", lat=14.617, lon=-62.223, sog=10.4, hdg=321, cond="Ballast", where="At sea",
+                        eta="St. Croix 12 Dec 11:00 LT (master's separate ETA message: 09:30 LT)", eta_iso="2026-12-12T11:00", eta_port="StCroix"),
     "MONARCA 1": dict(time="2026-12-10T16:00:00Z", lat=6.977, lon=-58.047, sog=0.0, hdg=None, cond="Laden", where="At anchor off Georgetown, ready to discharge",
                       eta="Vreed en Hoop 10 Dec 14:30 LT", eta_iso="2026-12-10T14:30", eta_port="VreedEnHoop"),
     "XANTHOS": dict(time=None, eta="Guayanilla 26 Dec 16:00 LT (master, 9 Dec; tentative)", eta_iso="2026-12-26T16:00", eta_port="Guayanilla"),
@@ -301,9 +302,12 @@ AGENT_UPDATES = {
     ("VICTORY", "Palenque"): dict(etb="2026-12-13T08:00", source="Agent Pérez y Cía plan, 10 Dec",
         note="Inspectors embark 2 nm off the SBM, internal transfer drifting 5 nm offshore, ready to berth about 13 Dec 08:00 LT"),
     ("ATA VOYAGER", "StCroix"): dict(etb="2026-12-14T18:00", ets="2026-12-15T18:00", ets_est=True,
-        source="Terminal (LBT/OPT) to Novum, 10 Dec",
-        note="Terminal plans to berth her at DK9 late PM Monday 14 Dec; will advise any change. ETS is an estimate "
-             "(about 24 h to load)"),
+        source="Terminal (OPT) to Novum, 10-11 Dec",
+        note="Terminal plans to berth her at DK9 late PM Monday 14 Dec; on 11 Dec it confirmed DK9 is occupied by "
+             "another vessel, so no berthing on arrival. ETS is an estimate (about 24 h to load)"),
+    ("MONARCA 1", "Georgetown"): dict(etb="2026-12-11T17:30", source="Saybolt update (1), as advised by agents, 11 Dec 17:18Z",
+        note="Shifting from Vreed en Hoop: pilot 11/1630LT, cast off about 11/1648LT, estimated all fast at the Kingston "
+             "berth 11/1730LT"),
     ("HIGH CHALLENGE", "Barcelona"): dict(source="Agent Alfaship (Barcelona), 11 Dec 09:43Z",
         note="ETA Barcelona 13 Dec PM, subject to the Valencia sailing; berths on arrival at pier 26A (Álvarez de la Campa); "
              "about 36 h alongside"),
