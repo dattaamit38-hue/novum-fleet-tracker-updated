@@ -147,6 +147,8 @@ B.ROUTES.update({
     ("Georgetown", "Antigua"): [(6.81, -58.16), (6.85, -58.17), (7.2, -58.2), (8.5, -58.6), (10.5, -59.5),
                                 (14.5, -60.6), (15.5, -60.6), (16.5, -60.8), (16.88, -61.6), (16.95, -61.95),
                                 (17.125, -61.86)],
+    ("Antigua", "Georgetown"): [(17.125, -61.86), (16.95, -61.95), (16.88, -61.6), (16.5, -60.8), (15.5, -60.6),
+                                (14.5, -60.6), (10.5, -59.5), (8.5, -58.6), (7.2, -58.2), (6.85, -58.17), (6.81, -58.16)],
     ("PortArthur", "Manaus"): B.join(B.ROUTES[("PortArthur", "BarraNorte")], B.rev(B.AMAZON)),
     ("SanJuan", "StEustatius"): [(18.47, -66.11), (18.6, -66.0), (18.65, -65.3), (18.95, -64.6), (18.85, -64.0),
                                  (17.75, -63.6), (17.4, -63.15), (17.48, -62.98)],
@@ -235,17 +237,21 @@ POSLIST = {
              note="Discharged at Georgetown; ETS 09 AM (07 Dec list)"),
         dict(port="StCroix", arr="2026-12-12T09:30", dep="2026-12-14T12:00", act="Load", voy="26DPP160", tbc=True,
              note="ETA St. Croix 12/0930LT; ETS 14/1200LT (list)"),
+        dict(port="Antigua", arr=None, dep=None, stay_h=24, act="Discharge", voy="26DPP160", tbc=True,
+             note="Added 11 Dec (Novum internal): after loading at St. Croix she discharges Monarca 1's part cargo at "
+                  "Antigua; arrival worked out from the St. Croix sailing, about 24 h there (est.)"),
         dict(port="Georgetown", arr=None, dep="2026-12-21T12:00", act="Discharge", voy="26DPP160", tbc=True,
-             note="List: ETA Georgetown 18/0200LT (TBC), worked out here from the St. Croix sailing; open Georgetown "
-                  "21 Dec (TBC, shown at noon)")],
+             note="List: ETA Georgetown 18/0200LT (TBC), before the Antigua call was added; worked out here via "
+                  "Antigua; open Georgetown 21 Dec (TBC, shown at noon)")],
     "MONARCA 1": [
         dict(port="VreedEnHoop", arr="2026-12-07T12:00", etb="2026-12-10T14:30", dep="2026-12-13T08:00", act="Discharge",
              voy="26DPP143", tbc=False, note="At anchor Georgetown; ETB Vreed en Hoop 10/1430LT"),
         dict(port="Georgetown", arr="2026-12-11T18:00", dep="2026-12-12T17:00", act="Discharge", voy="26DPP143", tbc=True,
              note="Shifts from Vreed en Hoop to the Kingston berth, Georgetown, for the rest of the discharge (list: ETB "
                   "Kingston 11/1400LT, ETS 13 AM; agent: shifting pilot 11/1630LT, sea pilot 12/1700LT for sailing)"),
-        dict(port="Antigua", arr="2026-12-16T08:00", dep=None, act="Port call", voy="Next voyage", tbc=True,
-             note="Next voyage: ETA Antigua 16 AM (TBC)")],
+        dict(port="Antigua", arr=None, dep=None, speed=9, act="Load", voy="Next voyage", tbc=True,
+             note="Orders 11 Dec: on completion of discharge proceed to Antigua for orders at 9 kn; loads at Antigua "
+                  "(from Ata Voyager). Arrival worked out at 9 kn (list had ETA 16 AM)")],
 }
 POSLIST_OPEN = {}   # where emails since the list change the open position / date (list text otherwise)
 POSLIST_STATUS = {   # where the list's remarks (and agents' updates of 10-11 Dec) say more than the times do
@@ -255,7 +261,7 @@ POSLIST_STATUS = {   # where the list's remarks (and agents' updates of 10-11 De
     "VICTORY": "At sea, to Palenque",
     "HIGH CHALLENGE": "At Valencia anchorage",
     "ATA VOYAGER": "At sea, to St. Croix",
-    "MONARCA 1": "Vreed en Hoop; shifting to Kingston berth, Georgetown",
+    "MONARCA 1": "At Kingston berth, Georgetown (discharging)",
 }
 POSLIST_NOTES = [
     ("ASOPOS", "Asopos: next voyage 26DPP165: ETA NYH 13 Dec 14:00 (heavy weather expected), ETS 16/0800LT; Guayanilla 21/1600LT to 23/1600LT; San Juan ETA 24/0400LT; open San Juan 26 Dec (TBC, shown at noon)."),
@@ -264,8 +270,8 @@ POSLIST_NOTES = [
     ("VICTORY", "Victory: ETA Palenque 11 Dec 19:00; internal transfer completes 13/0800LT; ETS 15 PM. Next voyage 26DPP172: Galveston 20–22 Dec, Barra Norte 03 Jan LPM, Manaus 06 Jan PM to 16 Jan AM, ETA Guayanilla 23 Jan PM; open Guayanilla 23 Jan (TBC)."),
     ("HIGH CHALLENGE", "High Challenge: arrived Valencia 09 Dec 16:00, at anchorage S7. List: ETB 11 AM, ETS 13/0600LT; agent (11 Dec): berths after Ievoli Star sails, ETB about 11/2300LT. Barcelona: ETA 13 PM, ETS 14 LPM (list; agent expects about 36 h alongside, berth on arrival). Redelivery to owners on/around 23–24 Dec."),
     ("XANTHOS", "Xanthos: loading at Itacoatiara anchorage; ETS Ita 17 PM; Barra Norte 19 AM; Guayanilla 27 EAM to 29 AM; then San Juan, given as 'ETS San Juan 29/PM' and read as the ETA. Open 31 Dec (TBC)."),
-    ("ATA VOYAGER", "Ata Voyager: at sea to St. Croix (list ETA 12/0930LT, ETS 14/1200LT). Terminal (10 Dec) plans to berth her at DK9 late PM Mon 14 Dec, so the sailing is shown about 15 Dec (est.) and the Georgetown arrival is worked out from it (list: 18/0200LT). Then discharge at Georgetown; open 21 Dec (TBC)."),
-    ("MONARCA 1", "Monarca 1: discharged at Vreed en Hoop 10/1800 to 11/0442LT; shifts to the Kingston berth, Georgetown (agent: pilot 11/1630LT) to finish discharging; agent: sea pilot 12/1700LT for sailing (list ETS 13 AM). Next voyage ETA Antigua 16 AM (TBC)."),
+    ("ATA VOYAGER", "Ata Voyager: at sea to St. Croix (list ETA 12/0930LT, ETS 14/1200LT). Terminal (10 Dec) plans to berth her at DK9 late PM Mon 14 Dec, so the sailing is shown about 15 Dec (est.). New 11 Dec: after St. Croix she calls at Antigua to discharge part cargo for Monarca 1, then Georgetown (times worked out, est.; list had Georgetown 18/0200LT). Open 21 Dec (TBC)."),
+    ("MONARCA 1", "Monarca 1: discharged at Vreed en Hoop 10/1800 to 11/0442LT; shifted to the Kingston berth, Georgetown (agent: pilot 11/1630LT) to finish discharging; agent: sea pilot 12/1700LT for sailing (list ETS 13 AM). Orders 11 Dec: then proceed to Antigua for orders at 9 kn, to load there from Ata Voyager (arrival worked out at 9 kn, TBC)."),
 ]
 
 
@@ -652,10 +658,14 @@ def build():
                 dr["end_lat"], dr["end_lon"] = round(la, 3), round(lo, 3); p[0] = [dr["end_lat"], dr["end_lon"]]
                 print(f"  {v['name']}: STS drift ends {la:.2f}, {lo:.2f} ({nm:.0f} nm)")
             d = B.path_nm(p)
+            kn = c.pop("speed", None) or B.SPEED_KN   # ordered speed for this leg, where given
+            stay = c.pop("stay_h", None)              # time in port when only the arrival is worked out
             if a["dep"] is None and c["arr"]:
-                a["dep"], a["est_dep"] = B.iso(B.t(c["arr"]) - dt.timedelta(hours=d / B.SPEED_KN)), True
+                a["dep"], a["est_dep"] = B.iso(B.t(c["arr"]) - dt.timedelta(hours=d / kn)), True
             if c["arr"] is None and a["dep"]:
-                c["arr"], c["est_arr"] = B.iso(B.t(a["dep"]) + dt.timedelta(hours=d / B.SPEED_KN)), True
+                c["arr"], c["est_arr"] = B.iso(B.t(a["dep"]) + dt.timedelta(hours=d / kn)), True
+                if c["dep"] is None and stay:
+                    c["dep"], c["est_dep"] = B.iso(B.t(c["arr"]) + dt.timedelta(hours=stay)), True
                 if c["dep"] and B.t(c["dep"]) < B.t(c["arr"]) + dt.timedelta(hours=2):   # keep 2 h in port
                     c["dep"], c["est_dep"] = B.iso(B.t(c["arr"]) + dt.timedelta(hours=2)), True
             legs.append(dict(path=p, nm=round(d)))
