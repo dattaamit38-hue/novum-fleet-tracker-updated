@@ -1149,7 +1149,7 @@ async function applyWxMode() {
       const r = await fetch("https://api.rainviewer.com/public/weather-maps.json"), j = await r.json();
       const fr = j.radar && j.radar.past && j.radar.past[j.radar.past.length - 1];
       if (!fr || wxMode !== "rain") throw new Error("no frame");
-      wxTile = L.tileLayer(`${j.host}${fr.path}/256/{z}/{x}/{y}/2/1_1.png`, { maxNativeZoom: 7, maxZoom: 19, opacity: 0.75,
+      wxTile = L.tileLayer(`${j.host}${fr.path}/256/{z}/{x}/{y}/2/1_1.png`, { maxNativeZoom: 7, maxZoom: 19, opacity: 0.55,
         attribution: 'Radar <a href="https://www.rainviewer.com" target="_blank">RainViewer</a>' }).addTo(map);
       wxInfo(`Latest rain radar, ${fDT(new Date(fr.time * 1000))} your time. Radar covers land and coasts only.`);
     } catch (e) { wxInfo("Rain radar could not load. Check your connection or try again later."); }
@@ -1175,7 +1175,7 @@ function flowInit() {
   FLOW.pane = map.createPane("wxflow"); FLOW.pane.style.zIndex = 350; FLOW.pane.style.pointerEvents = "none";
   FLOW.heat = document.createElement("canvas"); FLOW.part = document.createElement("canvas");
   [FLOW.heat, FLOW.part].forEach(c => { c.style.position = "absolute"; c.style.left = "0"; c.style.top = "0"; FLOW.pane.appendChild(c); });
-  FLOW.heat.style.opacity = "0.62";
+  FLOW.heat.style.opacity = "0.45";   // lighter (was 0.62)
 }
 function flowHide() { FLOW.visible = false; if (FLOW.heat) { FLOW.heat.style.display = "none"; FLOW.part.style.display = "none"; } }
 function flowShow() { FLOW.visible = true; if (FLOW.heat) { FLOW.heat.style.display = ""; FLOW.part.style.display = ""; } flowBuild(); }
