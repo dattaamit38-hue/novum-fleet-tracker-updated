@@ -1953,7 +1953,7 @@ async function makeGif(W, H, stepH, onProgress) {
     // quantise, diff against previous frame, emit changed rectangle only
     const px = ctx.getImageData(0, 0, W, H).data, idx = new Uint8Array(W * H);
     for (let i = 0, j = 0; j < idx.length; i += 4, j++) idx[j] = toIdx(px[i], px[i + 1], px[i + 2]);
-    const delay = f === times.length - 1 ? 300 : f === 0 ? 120 : (stepH >= 24 ? 35 : stepH >= 12 ? 20 : 12);   // the original (normal) speed
+    const delay = f === times.length - 1 ? 300 : f === 0 ? 120 : (stepH >= 24 ? 70 : stepH >= 12 ? 40 : 24);   // half the original speed (was 35 / 20 / 12 cs)
     if (!prev) enc.frame(idx, 0, 0, W, H, delay, false);
     else {
       let minX = W, minY = H, maxX = -1, maxY = -1;
@@ -2062,7 +2062,7 @@ slider.value = toSlider(tNow);
 slider.oninput = () => { tNow = fromSlider(+slider.value); refresh(false); };
 document.getElementById("nowBtn").onclick = () => { tNow = Math.min(Math.max(Date.now(), RANGE0.getTime()), RANGE1.getTime()); slider.value = toSlider(tNow); refresh(false); };
 let playing = null, playPos = 0;
-const PLAY_STEP = 2;   // slider units per 60 ms frame: the original (normal) speed
+const PLAY_STEP = 1;   // slider units per 60 ms frame: half the original speed (was 2)
 document.getElementById("playBtn").onclick = () => {
   const ico = document.getElementById("playIco");
   if (playing) { clearInterval(playing); playing = null; ico.innerHTML = '<path d="M2 1l9 5-9 5z"/>'; return; }
