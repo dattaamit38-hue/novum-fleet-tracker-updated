@@ -93,7 +93,9 @@ B.ROUTES.update({
     ("TTSTS", "TTSTSN"): [(10.55, -61.72), (10.62, -61.72), (10.70, -61.82), (10.85, -61.6), (11.05, -61.55), (11.26, -61.53)],
     ("PortOfSpain", "Georgetown"): B.rev(GEO_POS2),
     ("Georgetown", "PortOfSpain"): GEO_POS2,
-    ("Georgetown", "StCroix"): GEO_STX,
+    # Atlantic side through the St. Lucia Channel (Ata Voyager's reported track, noon report 10 Dec)
+    ("Georgetown", "StCroix"): [(6.81, -58.16), (8.5, -58.6), (10.5, -59.4), (11.5, -59.49), (13.6, -60.6),
+                                (14.25, -61.0), (15.5, -62.8), (17.4, -64.5), (17.69, -64.74)],
     ("Itacoatiara", "BarraNorte"): B.AMAZON_ITA,
     ("BarraNorte", "Manaus"): B.rev(B.AMAZON),
     ("BarraNorte", "Guayanilla"): B.join(B.GUIANA, B.GATE, B.CARIB_TO_GUAY),
@@ -119,6 +121,10 @@ B.ROUTES.update({
                                 (11.7, -61.2), (11.4, -60.3), (10.9, -59.6), (8.5, -58.6), (7.2, -58.2),
                                 (6.85, -58.17), (6.81, -58.16)],
     # Georgetown -> east of Barbados and the Windwards -> Antigua
+    ("Georgetown", "VreedEnHoop"): [(6.81, -58.16), (6.81, -58.19)],
+    ("VreedEnHoop", "Antigua"): [(6.81, -58.19), (6.85, -58.17), (7.2, -58.2), (8.5, -58.6), (10.5, -59.5),
+                                 (14.5, -60.6), (15.5, -60.6), (16.5, -60.8), (16.88, -61.6), (16.95, -61.95),
+                                 (17.125, -61.86)],
     ("Georgetown", "Antigua"): [(6.81, -58.16), (6.85, -58.17), (7.2, -58.2), (8.5, -58.6), (10.5, -59.5),
                                 (14.5, -60.6), (15.5, -60.6), (16.5, -60.8), (16.88, -61.6), (16.95, -61.95),
                                 (17.125, -61.86)],
@@ -206,29 +212,132 @@ POSLIST = {
         dict(port="Georgetown", arr="2026-12-18T02:00", dep="2026-12-21T12:00", act="Discharge", voy="Next voyage", tbc=True,
              note="ETA Georgetown 18/0200LT; open 21 Dec (TBC)")],
     "MONARCA 1": [
-        dict(port="Georgetown", arr="2026-12-07T12:00", etb="2026-12-10T14:30", dep="2026-12-13T08:00", act="Discharge",
+        dict(port="VreedEnHoop", arr="2026-12-07T12:00", etb="2026-12-10T14:30", dep="2026-12-13T08:00", act="Discharge",
              voy="26DPP143", tbc=False, note="At anchor Georgetown; ETB Vreed en Hoop 10/1430LT; ETS 13 AM"),
         dict(port="Antigua", arr="2026-12-16T08:00", dep=None, act="Port call", voy="Next voyage", tbc=True,
              note="Next voyage: ETA Antigua 16 AM (TBC)")],
 }
-POSLIST_STATUS = {   # where the list's remarks say more than the times do
+POSLIST_STATUS = {   # where the list's remarks (and agents' updates of 10-11 Dec) say more than the times do
     "ASOPOS": "At sea, to New York Harbor",
-    "VALLE BIANCA": "At sea",
-    "XANTHOS": "At sea, Manaus to Itacoatiara",
-    "VICTORY": "At sea",
+    "VALLE BIANCA": "Waiting off Guayanilla (berth occupied)",
+    "XANTHOS": "At Itacoatiara (loading)",
+    "VICTORY": "At sea, to Palenque",
     "HIGH CHALLENGE": "At Valencia anchorage",
     "ATA VOYAGER": "At sea, to St. Croix",
-    "MONARCA 1": "At anchor, Georgetown",
+    "MONARCA 1": "Discharging, Vreed en Hoop",
 }
 POSLIST_NOTES = [
     ("ASOPOS", "Asopos: sailed Guayanilla 08 Dec. Next voyage 26DPP165: ETA NYH 13 Dec 20:00 (heavy weather expected), ETS 16 Dec PM; Guayanilla 22 EAM to 24 AM; San Juan 24 PM; open 25 Dec (TBC, shown at noon)."),
-    ("VALLE BIANCA", "Valle Bianca: ETA Guayanilla 10 Dec 11:00, ETB 11 AM, ETS 12/1800LT. The list gives ETA San Juan 12/LPM, the same time as the Guayanilla ETS, so the map works the arrival out at 12 kn (about midnight). ETS San Juan 14 PM; St. Eustatius 15–16 Dec (TBC); Cristobal 20 AM; Balboa 22 PM (TBC, 2 days' waiting); open 24 Dec."),
+    ("VALLE BIANCA", "Valle Bianca: ETA Guayanilla 10 Dec 11:00, ETB 11 AM, ETS 12/1800LT. The list gives ETA San Juan 12/LPM, the same time as the Guayanilla ETS, so the map works the arrival out at 12 kn. ETS San Juan 14 PM; St. Eustatius 15–16 Dec (TBC); Cristobal 20 AM; Balboa 22 PM (TBC, 2 days' waiting); open 24 Dec."),
     ("VICTORY", "Victory: ETA Palenque 11 Dec 19:00, ETS 15 PM. Next voyage 26DPP172: Galveston 20–22 Dec, Barra Norte 03 Jan LPM, Manaus 06 Jan PM. The list's open column still says Palenque 13 Dec PM."),
     ("HIGH CHALLENGE", "High Challenge: arrived Valencia 09 Dec 16:00, at anchorage; ETB 10 AM; ETS 11/1200LT (TBC); Barcelona 12/0400LT to 13 AM (TBC). Redelivery to owners now on/around 23–24 Dec."),
     ("XANTHOS", "Xanthos: discharge and tank preparation done at Manaus; transiting to Itacoatiara (ETA 09 PM; the Manaus departure is worked out from it). ETS Ita 17 PM; Barra Norte 19 AM; Guayanilla 27 EAM to 29 AM; then San Juan, given as 'ETS San Juan 29/PM' and read as the ETA. Open 31 Dec (TBC)."),
     ("ATA VOYAGER", "Ata Voyager: at sea from Georgetown (sailed 09 Dec AM per the 07 Dec list) to St. Croix, ETA 12/2000LT, ETS 14/2000LT; back to Georgetown ETA 18/0200LT; open 21 Dec (TBC)."),
     ("MONARCA 1", "Monarca 1: at anchor off Georgetown; ETB Vreed en Hoop 10/1430LT; ETS 13 AM; next voyage ETA Antigua 16 AM (TBC)."),
 ]
+
+
+# Latest noon reports from the vessels (Outlook, 10 Dec 2026). Times UTC; positions as reported.
+# eta: the master's own ETA for the next port, local time as written in the report.
+NOON_REPORTS = {
+    "ASOPOS": dict(time="2026-12-10T17:00:00Z", lat=25.368, lon=-73.028, sog=13.6, hdg=320, cond="Ballast", where="At sea",
+                   eta="New York 13 Dec 14:00 LT", eta_iso="2026-12-13T14:00", eta_port="NYH"),
+    "VALLE BIANCA": dict(time="2026-12-10T16:00:00Z", lat=17.881, lon=-66.784, sog=0.0, hdg=193, cond="Laden", where="In port, Guayanilla"),
+    "VALVERDE": dict(time="2026-12-10T22:00:00Z", lat=11.498, lon=-146.360, sog=13.3, hdg=291, cond="Laden", where="At sea",
+                     eta="Dongying 28 Dec 09:00 LT (report also says ETA Ningbo 27 Dec 12:00 LT)", eta_iso="2026-12-28T09:00", eta_port="Dongying"),
+    "VICTORY": dict(time="2026-12-10T16:00:00Z", lat=17.238, lon=-76.238, sog=13.0, hdg=97, cond="Laden", where="At sea",
+                    eta="Palenque 11 Dec 19:00 LT", eta_iso="2026-12-11T19:00", eta_port="Palenque"),
+    "HIGH CHALLENGE": dict(time="2026-12-10T11:00:00Z", lat=39.404, lon=-0.260, sog=0.0, hdg=None, cond="Laden", where="In port, Valencia",
+                           eta="ETD Valencia 11 Dec 20:00 LT", eta_iso="2026-12-11T20:00", eta_port="Valencia", eta_kind="ETD"),
+    "ATA VOYAGER": dict(time="2026-12-10T16:00:00Z", lat=11.510, lon=-59.487, sog=9.9, hdg=334, cond="Ballast", where="At sea",
+                        eta="St. Croix 12 Dec 12:00 LT", eta_iso="2026-12-12T12:00", eta_port="StCroix"),
+    "MONARCA 1": dict(time="2026-12-10T16:00:00Z", lat=6.977, lon=-58.047, sog=0.0, hdg=None, cond="Laden", where="At anchor off Georgetown, ready to discharge",
+                      eta="Vreed en Hoop 10 Dec 14:30 LT", eta_iso="2026-12-10T14:30", eta_port="VreedEnHoop"),
+    "XANTHOS": dict(time=None, eta="Guayanilla 26 Dec 16:00 LT (master, 9 Dec; tentative)", eta_iso="2026-12-26T16:00", eta_port="Guayanilla"),
+}
+
+# Agents' latest ETB / ETS (Outlook, 10-11 Dec 2026). Local times. Only what agents (or port updates sent to them)
+# state; anything not given stays as in the position list. berthed = actual all-fast; etc = completion if given.
+AGENT_UPDATES = {
+    ("VALLE BIANCA", "Guayanilla"): dict(etb="2026-12-11T08:30", source="Agent Ayala Colón (Ponce), 11 Dec",
+        note="Berth occupied; drifting 2 nm off pilot station; pilot and tug booked 11 Dec 08:30 LT for Corco berth 4"),
+    ("MONARCA 1", "VreedEnHoop"): dict(berthed="2026-12-10T16:36", etc="2026-12-11T04:00", source="Saybolt inspection update, 11 Dec",
+        note="All fast 10 Dec 16:36; discharge started 18:00; tentative ETC 11 Dec 04:00; part discharge here, balance for Kingston (Georgetown)"),
+    ("HIGH CHALLENGE", "Valencia"): dict(etb="2026-12-11T16:00", source="Port update to agents (Alfaship / Rocamonzo), 11 Dec",
+        note="At Valencia south anchorage S7; ETB 11 Dec PM after Ievoli Star"),
+    ("VICTORY", "Palenque"): dict(etb="2026-12-13T08:00", source="Agent Pérez y Cía plan, 10 Dec",
+        note="Inspectors embark 2 nm off the SBM, internal transfer drifting 5 nm offshore, ready to berth about 13 Dec 08:00 LT"),
+}
+INTERNAL_FILE = "novum-fleet-tracker-internal.html"   # gitignored: holds commercial cargo data
+
+
+def vessel_key(name):   # "MONARCA I" and "Monarca 1" are the same ship
+    k = B.norm(name)
+    return re.sub(r"I$", "1", k) if re.search(r"[A-Z]I$", k) and not k.endswith("II") else k
+
+
+def apply_agent_updates(vessel, stops):
+    """Take ETB/ETS from the agents; where a later ETB pushes past the listed ETS, keep the listed time alongside
+    (at least 12 h) and move the sailing and the following calls back by the same amount (marked as estimated)."""
+    t, iso = B.t, B.iso
+    for i, s in enumerate(stops):
+        u = next((u for (vn, port), u in AGENT_UPDATES.items() if vessel_key(vn) == vessel_key(vessel) and port == s["port"]), None)
+        if not u:
+            continue
+        old_etb = s.get("etb") or s.get("arr")
+        s["agent"] = dict(source=u["source"], note=u["note"])
+        if u.get("berthed"):
+            s["etb"] = u["berthed"]; s["agent"]["berthed"] = True
+        if u.get("etb"):
+            s["etb"] = u["etb"]
+        if u.get("etc"):
+            s["agent"]["etc"] = u["etc"]
+        if u.get("ets"):
+            s["dep"] = u["ets"]
+        new_etb = s.get("etb")
+        if new_etb and s.get("dep") and t(new_etb) >= t(s["dep"]) - dt.timedelta(hours=6):
+            stay = max((t(s["dep"]) - t(old_etb)) if old_etb else dt.timedelta(hours=24), dt.timedelta(hours=12))
+            shift = t(new_etb) + stay - t(s["dep"])
+            s["dep"] = iso(t(s["dep"]) + shift); s["est_dep"] = True
+            s["agent"]["shifted"] = round(shift.total_seconds() / 3600)
+            for n in stops[i + 1:]:          # later calls move back by the same amount
+                for k in ("arr", "dep", "etb"):
+                    if n.get(k):
+                        n[k] = iso(t(n[k]) + shift)
+                n["est_arr"] = n["est_dep"] = True
+                n["shifted"] = round(shift.total_seconds() / 3600)
+
+
+def read_ops():
+    """Cargo lines from the operations update emails (data/ops_*.json, made by tools/ops_from_msg.py). INTERNAL ONLY.
+    Newest file wins per vessel + ref + product; lines only in older files are kept only for real refs ("26...")."""
+    files = sorted((HERE / "data").glob("ops_*.json"))
+    if not files:
+        return None, []
+    key = lambda r: (vessel_key(r.get("VESSEL / BARGES", "")), (r.get("REF") or "").strip(), (r.get("PRODUCT") or "").strip())
+    merged, src, latest_keys = {}, {}, set()
+    for f in files:   # oldest first
+        dd = json.loads(f.read_text()); fd = re.search(r"(\d{4}-\d{2}-\d{2})", f.name)
+        for r in dd.get("rows", []):
+            merged[key(r)] = r; src[key(r)] = fd[1] if fd else None
+        if f == files[-1]:
+            latest_keys = {key(r) for r in dd.get("rows", [])}
+    d = json.loads(files[-1].read_text())
+    clean = lambda v: "" if str(v or "").strip() in ("/", "-") else str(v or "").strip()
+    rows = []
+    for k, r in merged.items():
+        if not (k in latest_keys or k[1].startswith("26")):
+            continue
+        g = lambda c: clean(r.get(c))
+        rows.append(dict(operator=g("OPERATOR"), vessel=g("VESSEL / BARGES"), ref=g("REF"), product=g("PRODUCT"),
+                         buy=g("BUY"), loadport=g("LOADPORT"), qty=g("QTY (BBLS)"), loading_window=g("LOADING WINDOW"),
+                         nor_load=g("NOR"), bl=g("B/L"), sale=g("SALE"), disport=g("DISPORT"),
+                         delivery_window=g("DELIVERY WINDOW"), nor_disch=g("NOR 2"), cod=g("COD / PUMP DATE"),
+                         dem=g("DEM RATE"), credit=g("CREDIT STATUS"), update=g("OPS UPDATE"), asof=src[k]))
+    m = re.search(r"(\d{4}-\d{2}-\d{2})", files[-1].name)
+    print(f"Operations update: {d.get('subject')} ({len(rows)} cargo lines)")
+    return dict(subject=d.get("subject"), date=m[1] if m else None), rows
+
 
 # ----------------------------------------------------------------------------- read IMOS
 LABELS = ["CP Date", "Charterer", "Broker", "Coordinator", "Voyage Remarks", "Cargo ID", "Rate", "Option",
@@ -472,6 +581,7 @@ def build():
                             origin_dep=origin["dep"] if origin else None, stops=stops))
         out.append(v)
 
+    ops_src, ops = read_ops()
     # Same leg/route/estimate logic as build.py
     vessels = []
     for v in out:
@@ -482,6 +592,7 @@ def build():
             s["est_dep"] = s["est_arr"] = False
             if s.get("drift"):   # slow steaming during the STS: the stop marker sits where the drift starts
                 s["lat"], s["lon"] = s["drift"]["lat"], s["drift"]["lon"]
+        apply_agent_updates(v["name"], stops)
         legs = []
         for i in range(len(stops) - 1):
             a, c = stops[i], stops[i + 1]
@@ -505,7 +616,9 @@ def build():
             p = B.route(sched["origin"], stops[0]["port"]); d = B.path_nm(p)
             origin = dict(port=sched["origin"], name=B.PORTS[sched["origin"]][0], dep=sched["origin_dep"],
                           est=False, path=p, nm=round(d))
-        vessels.append(dict(v, stops=stops, legs=legs, origin=origin, region=None, window=None))
+        vessels.append(dict(v, stops=stops, legs=legs, origin=origin, region=None, window=None,
+                            noon=next((n for k, n in NOON_REPORTS.items() if vessel_key(k) == vessel_key(v["name"])), None),
+                            cargo=[o for o in ops if vessel_key(o["vessel"]) == vessel_key(v["name"])]))
 
     sig_added = read_signal(SIGNAL_ADDED)
     for x in EXTRA:
@@ -539,7 +652,8 @@ def build():
                                     "Schedule from Signal AIS.",
                             status=status, signal=track, charter=None, stops=stops, legs=legs, origin=None,
                             region=dict(zip(("label", "lat", "lon", "km"), x["region"])) if x.get("region") else None,
-                            window=None))
+                            window=None, noon=None,
+                            cargo=[o for o in ops if vessel_key(o["vessel"]) == vessel_key(x["name"])]))
         print(f"  {x['name']}: {len(track)} Signal days (last {last['day'] if last else '-'}); {len(stops)} stops")
     if EXTRA:
         notes.append(dict(vessel="BOM DIA", text="Bom Dia: not in the IMOS report. En route to Punta Cardon, ETA 05 Dec 12:00 LT "
@@ -555,11 +669,19 @@ def build():
                                          f"{sig_name}."))
     report_date = max(as_of.date(), dt.datetime.strptime(POSLIST_DATE, "%d %b %Y").date() if POSLIST else as_of.date())
     data = dict(report_date=report_date.isoformat(), speed_kn=B.SPEED_KN, source=SRC.name, notes=notes,
-                signal_file=sig_name, generated=dt.datetime.now().strftime("%Y-%m-%d %H:%M"), vessels=vessels)
-    html = (HERE / "template.html").read_text()
-    html = html.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":"), default=str))
-    (HERE / "fleet_map.html").write_text(html)
-    print(f"Wrote {HERE / 'fleet_map.html'} ({len(html) // 1024} KB)")
+                signal_file=sig_name, ops_source=ops_src, ops=ops,
+                generated=dt.datetime.now().strftime("%Y-%m-%d %H:%M"), vessels=vessels)
+    tpl = (HERE / "template.html").read_text()
+    def write(name, d):
+        html = tpl.replace("/*__DATA__*/null", json.dumps(d, separators=(",", ":"), default=str))
+        (HERE / name).write_text(html)
+        print(f"Wrote {name} ({len(html) // 1024} KB)")
+    # Internal version: everything, including cargo lines (counterparties, credit). Gitignored, never published.
+    write(INTERNAL_FILE, data)
+    # Public version (fleet_map.html / index.html, published by GitHub Pages): no cargo data.
+    public = dict(data, ops=[], ops_source=None, vessels=[dict(v, cargo=[]) for v in data["vessels"]])
+    write("fleet_map.html", public)
+    write("index.html", public)
 
 
 if __name__ == "__main__":
