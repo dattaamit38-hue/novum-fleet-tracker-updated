@@ -1642,7 +1642,7 @@ function windyLink(v) {
   const p = wxPos(v); if (!p) return "https://www.windy.com";
   return `https://www.windy.com/?${wxLayer},${wxModel},${p[0].toFixed(3)},${p[1].toFixed(3)},7,m:${p[0].toFixed(2)},${p[1].toFixed(2)}`;
 }
-let wxView = "windy";   // the Weather tab always opens on the Windy map; the Voyage animation chip still switches for this visit
+let wxView = LS.get("wxView", "anim");
 function placeMap(inWx) {   // the Live view map is shared with the Weather tab
   const mw = document.getElementById("mapWrap"), host = document.getElementById("wxMapHost"), live = document.getElementById("v-live");
   if (inWx && mw.parentNode !== host) host.insertBefore(mw, host.firstChild);
@@ -1659,7 +1659,7 @@ function renderWx() {
   document.getElementById("wxModels").innerHTML = chip(WX_MODELS, wxModel, "m");
   document.getElementById("wxShips").innerHTML = V.map(x => { const q = wxPos(x);
     return `<button data-v="${x.id}" aria-pressed="${x.id === wxSel}"><i style="--c:${x.color}"></i><span>${esc(titleCase(x.name))}</span><span class="s">${q ? q[0].toFixed(1) + ", " + q[1].toFixed(1) : ""}</span></button>`; }).join("");
-  document.querySelectorAll("#wxViews button").forEach(b => b.onclick = () => { wxView = b.dataset.w; renderWx(); });
+  document.querySelectorAll("#wxViews button").forEach(b => b.onclick = () => { wxView = b.dataset.w; LS.set("wxView", wxView); renderWx(); });
   document.querySelectorAll("#wxLayers button").forEach(b => b.onclick = () => { wxLayer = b.dataset.l; LS.set("wxLayer", wxLayer); renderWx(); });
   document.querySelectorAll("#wxModels button").forEach(b => b.onclick = () => { wxModel = b.dataset.m; LS.set("wxModel", wxModel); renderWx(); });
   document.querySelectorAll("#wxShips button").forEach(b => b.onclick = () => { wxSel = +b.dataset.v; renderWx(); });
