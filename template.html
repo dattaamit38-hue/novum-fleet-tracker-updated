@@ -654,6 +654,12 @@ function segmentsWithFix(v, fix) {
   }
   return null;   // fix falls in a port stay or after the schedule: nothing to adjust
 }
+/* Open-Meteo marine (waves, swell): ask for 16 days like the wind; if the API refuses that, fall back to 8 days. */
+async function marineJson(url) {
+  try { const r = await fetch(url); if (r.ok) { const j = await r.json(); if (!(j && j.error)) return j; } } catch (e) {}
+  const r = await fetch(url.replace("forecast_days=16", "forecast_days=8")); if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
 /* Signal export: daily average AIS positions. A day's average is taken as that day's noon (UTC), never later than now. */
 function sigTime(r) {
   const [y, m, d] = r.day.split("-").map(Number);
@@ -1270,12 +1276,13 @@ async function loadWxGrid(force) {
   const lat = pts.map(p => p[0].toFixed(2)).join(","), lon = pts.map(p => lon180(p[1]).toFixed(2)).join(",");
   const url = wxMode === "wind"
     ? `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&timeformat=unixtime&past_days=2&forecast_days=16`
-    : `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=wave_height,wave_direction&timeformat=unixtime&past_days=2&forecast_days=8`;
+    : `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=wave_height,wave_direction&timeformat=unixtime&past_days=2&forecast_days=16`;
   const id = ++wxReq, mode = wxMode;
   wxInfo("Loading weather…");
   try {
-    const r = await fetch(url); if (!r.ok) throw new Error("HTTP " + r.status);
-    let j = await r.json(); if (!Array.isArray(j)) j = [j];
+    let j = mode === "wind" ? await fetch(url).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+                            : await marineJson(url);
+    if (!Array.isArray(j)) j = [j];
     if (id !== wxReq || mode !== wxMode) return;
     wxGrid = { mode, res: j, nx, ny, s: s0, n: n0, w: w0, e: e0, z };
     wxLegend(); flowBuild();
@@ -1303,7 +1310,7 @@ async function shipWeatherNow(v, st) {
   try {
     if (!shipWxCache[key]) shipWxCache[key] = Promise.all([
       fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,visibility,pressure_msl&wind_speed_unit=kn&timeformat=unixtime&past_days=2&forecast_days=16`).then(r => r.json()),
-      fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=wave_height,wave_direction,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature&timeformat=unixtime&past_days=2&forecast_days=8`).then(r => r.json()).catch(() => ({}))]);
+      marineJson(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&hourly=wave_height,wave_direction,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature&timeformat=unixtime&past_days=2&forecast_days=16`).catch(() => ({}))]);
     const [a, m] = await shipWxCache[key];
     if (document.getElementById("shipWx") !== el) return;
     const pick = (h, f) => { if (!h || !h.time || !h[f]) return null; let i = 0, b = Infinity;
@@ -1694,7 +1701,7 @@ async function loadVoyageWx(v) {
   const lat = samples.map(s => s.ll[0].toFixed(2)).join(","), lon = samples.map(s => s.ll[1].toFixed(2)).join(",");
   const [a, m] = await Promise.all([
     fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&timeformat=unixtime&past_days=2&forecast_days=16`).then(r => r.json()),
-    fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=wave_height,swell_wave_height&timeformat=unixtime&past_days=2&forecast_days=8`).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    marineJson(`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&hourly=wave_height,swell_wave_height&timeformat=unixtime&past_days=2&forecast_days=16`).catch(() => null)]);
   const A = Array.isArray(a) ? a : [a], M = m ? (Array.isArray(m) ? m : [m]) : [];
   const pick = (h, f, t) => { if (!h || !h.time || !h[f]) return null; let i = -1, b = Infinity;
     for (let k = 0; k < h.time.length; k++) { const d = Math.abs(h.time[k] - t / 1000); if (d < b) { b = d; i = k; } } return b > 3 * 3600 ? null : h[f][i]; };
@@ -1717,7 +1724,7 @@ async function renderVoyageWx() {
 function drawVoyageChart(el, v, d) {
   const S = d.samples.filter(s => s.wind != null || s.wave != null);
   const head = `<div class="hd"><h3>${esc(titleCase(v.name))}: weather along the voyage</h3><span class="sum">Wind <span style="color:var(--accent)">━</span> gusts <span style="color:var(--accent)">┅</span> · waves <span style="color:#0e9aa7">▮</span> · grey bands are port stays · click the chart to jump to that time</span></div>`;
-  if (!S.length) { el.innerHTML = head + `<div class="sum">No forecast is available yet for the rest of this voyage. Forecasts reach 16 days ahead for wind and 8 days for waves.</div>`; return; }
+  if (!S.length) { el.innerHTML = head + `<div class="sum">No forecast is available yet for the rest of this voyage. Forecasts reach up to 16 days ahead for wind and waves (Open-Meteo); beyond about 10 days treat them as rough guidance.</div>`; return; }
   // summary of the roughest point at sea
   const fut = S.filter(s => s.t >= Date.now() - 3 * HOUR), sea0 = (fut.length ? fut : S), sea = sea0.filter(s => s.state === "sea");
   const wMax = (sea.length ? sea : sea0).reduce((a, b) => (b.gust ?? b.wind ?? 0) > (a.gust ?? a.wind ?? 0) ? b : a);
