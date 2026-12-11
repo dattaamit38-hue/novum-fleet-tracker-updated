@@ -274,6 +274,22 @@ table.t tr:hover td { background: var(--panel-2); }
 .wxmap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 @media (max-width: 820px) { .wx { grid-template-columns: 1fr; height: auto; } .wxside { border-right: 0; border-bottom: 1px solid var(--line); } .wxmap { height: 70vh; } #wxMapHost > #mapWrap { display: block; } #wxMapHost #map { height: 100%; } }
 
+/* cargo */
+.cargo { border-top: 1px solid var(--line-2); padding: 8px 12px 10px; background: var(--panel); }
+.cargo .ch { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 4px; }
+.cargo .ch b { font-weight: 600; }
+.cargo .ch .ref { font-family: var(--mono); font-size: 11px; color: var(--fg-2); }
+.cargo dl { display: grid; grid-template-columns: max-content 1fr max-content 1fr; gap: 2px 10px; margin: 0; font-size: 12.5px; }
+.cargo dt { color: var(--fg-2); } .cargo dd { margin: 0; overflow-wrap: anywhere; }
+.cargo details { margin-top: 6px; font-size: 12px; color: var(--fg-2); }
+.cargo details summary { cursor: pointer; color: var(--accent); }
+.cargo details pre { white-space: pre-wrap; font: inherit; margin: 4px 0 0; }
+.cr { display: inline-block; font-size: 11px; font-weight: 600; padding: 0 7px; border-radius: 999px; background: var(--line-2); color: var(--fg-2); white-space: nowrap; }
+.cr.ok { background: var(--ok-soft); color: var(--ok); } .cr.tbc { background: var(--warn-soft); color: var(--warn); } .cr.bad { background: var(--crit-soft); color: var(--crit); }
+table.t td.up { min-width: 260px; max-width: 420px; font-size: 12px; color: var(--fg-2); white-space: pre-line; }
+table.t tr.mine td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+@media (max-width: 820px) { .cargo dl { grid-template-columns: max-content 1fr; } }
+
 /* modal */
 dialog { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--fg); padding: 0; width: min(640px, calc(100vw - 32px)); box-shadow: var(--shadow); }
 dialog::backdrop { background: rgba(10,15,25,.45); }
@@ -329,6 +345,7 @@ dialog p { margin: 0 0 12px; color: var(--fg-2); font-size: 13px; }
     <button role="tab" aria-selected="true" data-view="live">Live view</button>
     <button role="tab" aria-selected="false" data-view="sched">Fleet schedule</button>
     <button role="tab" aria-selected="false" data-view="part">Particulars</button>
+    <button role="tab" aria-selected="false" data-view="cargo">Cargoes</button>
     <button role="tab" aria-selected="false" data-view="wx">Weather</button>
   </div>
 
@@ -393,6 +410,9 @@ dialog p { margin: 0 0 12px; color: var(--fg-2); font-size: 13px; }
           <div class="wxchart" id="wxChart"></div>
         </div>
       </div>
+    </div>
+    <div class="view" id="v-cargo" hidden style="grid-column:1/-1">
+      <div class="pad" id="cargoBody"></div>
     </div>
     <div class="view" id="v-part" hidden style="grid-column:1/-1">
       <div class="pad" id="partBody"></div>
@@ -533,6 +553,7 @@ function cargoOps(v) {
   return (v._ops = res);
 }
 function condition(v, t) {
+  if (v.noon && v.noon.time && v.noon.cond && Math.abs(new Date(v.noon.time) - t) < 30 * HOUR) return /laden/i.test(v.noon.cond) ? "L" : /ballast/i.test(v.noon.cond) ? "B" : null;
   const sr = sigNear(v, t, 30); if (sr && /laden/i.test(sr.state || "")) return "L"; if (sr && /ballast/i.test(sr.state || "")) return "B";
   if (!v.stops.length) return null;
   const ops = cargoOps(v); let last = null, lastI = -1;
@@ -581,7 +602,7 @@ function segmentsWithFix(v, fix) {
   // and heads for the next port's ETA from the position list. Waiting off a port it was due at: it berths
   // 12 h after its ETA (or at the report, if later). Later calls shift only if they would overlap.
   if (fix.stopped) {
-    const label = `${fix.src === "Signal" ? "Signal AIS" : fix.src === "AIS" ? "Last AIS" : "Reported"} position ${fDT(when)}`;
+    const label = `${fix.src === "Signal" ? "Signal AIS" : fix.src === "AIS" ? "Last AIS" : fix.src === "Noon" ? "Noon report" : "Reported"} position ${fDT(when)}`;
     const hs = { act: "AIS fix", stopped: true, port: "FIX", name: label, lat: fix.lat, lon: fix.lon, dest: fix.rec && fix.rec.dest };
     for (let i = 0; i < base.length; i++) {
       const g = base[i], a = g.t0 ? g.t0.getTime() : -Infinity, b = g.t1 ? g.t1.getTime() : Infinity;
@@ -612,7 +633,7 @@ function segmentsWithFix(v, fix) {
     }
     return null;
   }
-  const stop = { act: "AIS fix", port: "FIX", name: `${fix.src === "AIS" ? "Last AIS" : fix.src === "Signal" ? "Signal AIS" : "Reported"} position ${fDT(when)}`, lat: fix.lat, lon: fix.lon };
+  const stop = { act: "AIS fix", port: "FIX", name: `${fix.src === "AIS" ? "Last AIS" : fix.src === "Signal" ? "Signal AIS" : fix.src === "Noon" ? "Noon report" : "Reported"} position ${fDT(when)}`, lat: fix.lat, lon: fix.lon };
   for (let i = 0; i < base.length; i++) {
     const g = base[i];
     if (g.kind !== "sea" || !g.t0 || !g.t1 || ft < g.t0 || ft > g.t1) continue;
@@ -650,12 +671,13 @@ function currentFix(v) {
   const sl = sigLatest(v); if (sl) c.push({ lat: sl.lat, lon: sl.lon, time: new Date(sigTime(sl)).toISOString(), sog: sl.sog, src: "Signal", rec: sl });
   const man = (LS.get("fixes", {}))[name]; if (man) c.push({ ...man, src: "Manual" });
   const l = LIVE[name]; if (l && l.lat != null && l.time) c.push({ lat: l.lat, lon: l.lon, time: l.time, sog: l.sog, cog: l.cog, nav: l.nav, src: "AIS" });
+  const nr = v.noon; if (nr && nr.time && nr.lat != null) c.push({ lat: nr.lat, lon: nr.lon, time: nr.time, sog: nr.sog, cog: nr.hdg, src: "Noon", rec: nr });
   const ok = c.map(f => ({ ...f, t: new Date(f.time).getTime(),
-      stopped: f.src === "Signal" ? /stopped/i.test(f.rec.move || "") : f.src === "AIS" ? (/moored|anchor/i.test(f.nav || "") || (f.sog != null && f.sog < 1)) : (f.sog != null && f.sog < 1) }))
-    .filter(f => !isNaN(f.t) && Date.now() - f.t < 14 * DAY && f.t <= Date.now() + HOUR);
+      stopped: f.src === "Noon" ? (f.sog != null && f.sog < 1) : f.src === "Signal" ? /stopped/i.test(f.rec.move || "") : f.src === "AIS" ? (/moored|anchor/i.test(f.nav || "") || (f.sog != null && f.sog < 1)) : (f.sog != null && f.sog < 1) }))
+    .filter(f => !isNaN(f.t) && Date.now() - f.t < 14 * DAY && f.t <= Date.now() + HOUR && f.t >= REPORT.getTime() - 12 * HOUR);   // older than the position list: superseded by it
   const newest = list => list.sort((a, b) => b.t - a.t)[0] || null;
   // live AIS beats spreadsheet data (Signal export): used if under 24 h old or newer than the spreadsheet position
-  const ais = newest(ok.filter(f => f.src === "AIS")), sig = newest(ok.filter(f => f.src === "Signal")), typed = newest(ok.filter(f => f.src === "Manual"));
+  const ais = newest(ok.filter(f => f.src === "AIS" || f.src === "Noon")), sig = newest(ok.filter(f => f.src === "Signal")), typed = newest(ok.filter(f => f.src === "Manual"));
   const auto = ais && (Date.now() - ais.t < DAY || !sig || ais.t >= sig.t) ? ais : (sig || ais);
   return newest([auto, typed].filter(Boolean));
 }
@@ -701,7 +723,7 @@ function projected(v, t) {
       if (g.kind === "port") return { state: "port", ll: [g.stop.lat, g.stop.lon], hdg: null, text: `${g.stop.act === "Transit" ? "Passing" : "At"} ${g.stop.name}`, seg: g };
       const f = (t - a) / (b - a), p = along(g.path, f);
       const fromFix = /position \d|^AIS position/.test(g.from);
-      return { state: "sea", ll: p.ll, hdg: p.hdg, text: fromFix ? `At sea, projected from ${g.from.replace(/^AIS position.*/, "AIS fix").replace(/^Last AIS/, "last AIS").replace(/^Reported/, "reported").replace(/^Signal AIS position .*/, "Signal AIS position")} → ${g.to}` : `At sea, ${g.from} → ${g.to}`, seg: g, frac: f };
+      return { state: "sea", ll: p.ll, hdg: p.hdg, text: fromFix ? `At sea, projected from ${g.from.replace(/^AIS position.*/, "AIS fix").replace(/^Last AIS/, "last AIS").replace(/^Reported/, "reported").replace(/^Signal AIS position .*/, "Signal AIS position").replace(/^Noon report position .*/, "noon report position")} → ${g.to}` : `At sea, ${g.from} → ${g.to}`, seg: g, frac: f };
     }
   }
   const last = v.stops[v.stops.length - 1];
@@ -727,7 +749,7 @@ const NAV = ["Under way using engine","At anchor","Not under command","Restricte
 const AIS_SEEN = {};   // vessel name -> time of the last AIS message this session
 function aisNote(v) {
   const id = IDS[v.name.toUpperCase()] || {};
-  const fixTxt = v.fix && v.segsEff && !liveFor(v) ? `Projected from the ${v.fix.src === "AIS" ? "last AIS" : v.fix.src === "Signal" ? "Signal AIS" : "reported"} position of ${fDT(new Date(v.fix.t))}. ` : "";
+  const fixTxt = v.fix && v.segsEff && !liveFor(v) ? `Projected from the ${v.fix.src === "AIS" ? "last AIS" : v.fix.src === "Signal" ? "Signal AIS" : v.fix.src === "Noon" ? "noon report" : "reported"} position of ${fDT(new Date(v.fix.t))}. ` : "";
   return fixTxt + aisNote0(v, id);
 }
 function aisNote0(v, id) {
@@ -899,6 +921,15 @@ function alerts() {
     if (r.eta && r.dest) { const nx = v.stops.find(s => s.arr && T(s.arr).getTime() > t && s.name.toLowerCase().startsWith(String(r.dest).toLowerCase().slice(0, 5)));
       if (nx) { const diff = (new Date(r.eta) - T(nx.arr)) / HOUR; if (Math.abs(diff) >= 12) out.push({ sev: "info", v, text: `<b>${esc(titleCase(v.name))}</b>: AIS ETA ${esc(r.dest)} ${fDT(new Date(r.eta))} is ${Math.round(Math.abs(diff))} h ${diff > 0 ? "later" : "earlier"} than the position list.` }); } }
   });
+  V.forEach(v => {   // master's ETA in the noon report vs the position list
+    const n = v.noon; if (!n || !n.eta_iso || !n.eta_port) return;
+    const s = v.stops.find(x => x.port === n.eta_port && (n.eta_kind === "ETD" ? x.dep : x.arr) && T(n.eta_kind === "ETD" ? x.dep : x.arr) >= T(n.eta_iso) - 10 * DAY);
+    if (!s) return;
+    // already arrived when the master reported (waiting at anchor): the master's ETA is for the berth, so compare with the ETB
+    const berthEta = n.eta_kind !== "ETD" && n.time && s.etb && T(s.arr) < new Date(n.time);
+    const listT = T(n.eta_kind === "ETD" ? s.dep : berthEta ? s.etb : s.arr), diff = (T(n.eta_iso) - listT) / HOUR;
+    if (Math.abs(diff) >= 3) out.push({ sev: Math.abs(diff) >= 12 ? "warn" : "info", v, text: `<b>${esc(titleCase(v.name))}</b>: master's ${esc(n.eta_kind || "ETA")} ${esc(s.name.split(",")[0])} ${fDT(T(n.eta_iso))} is ${Math.round(Math.abs(diff))} h ${diff > 0 ? "later" : "earlier"} than the position list (${fDT(listT)}).` });
+  });
   (DATA.notes || []).forEach(n => out.push({ sev: "info", v: V.find(x => x.name === n.vessel), text: esc(n.text) }));
   const order = { crit: 0, warn: 1, info: 2 };
   return out.sort((a, b) => order[a.sev] - order[b.sev]);
@@ -1052,7 +1083,7 @@ function shipPopupHtml(v) {
     return `<div class="port"><div class="pn"><small>${label}</small></div>
       <div class="pn">${esc(s.name)} <span class="bd" style="background:${actColor(s.act)};color:#fff;font:600 9.5px/14px var(--sans);padding:0 4px;border-radius:2px">${esc(s.act)}</span>${s.tbc ? '<span class="tbc">TBC</span>' : ""}</div>
       <dl><dt>ETA</dt><dd>${arr ? fmt(arr) + (arrived ? " (arrived)" : "") : "Alongside"}</dd>
-      ${s.etb ? `<dt>ETB</dt><dd>${fmt(T(s.etb))}</dd>` : "etb" in s ? `<dt>ETB</dt><dd>TBC</dd>` : etb ? `<dt>ETB</dt><dd>${esc(etb[0].replace(/^ETB\s*-?\s*/i, ""))}</dd>` : ""}
+      ${s.etb ? `<dt>ETB${s.agent ? " (agent)" : ""}</dt><dd>${fmt(T(s.etb))}${s.agent && s.agent.berthed ? " all fast" : ""}</dd>${s.agent && s.agent.etc ? `<dt>ETC</dt><dd>${fmt(T(s.agent.etc))}</dd>` : ""}` : "etb" in s ? `<dt>ETB</dt><dd>TBC</dd>` : etb ? `<dt>ETB</dt><dd>${esc(etb[0].replace(/^ETB\s*-?\s*/i, ""))}</dd>` : ""}
       <dt>ETS / ETD</dt><dd>${dep && s.dep !== s.arr ? fmt(dep) + (s.est_dep ? " (est.)" : "") : (calls[calls.length - 1] === s ? "Open " + esc(v.open_date || "") : "TBC")}</dd></dl></div>`;
   };
   let h = `<div class="sp"><h4>${esc(titleCase(v.name))} ${condBadge(c)}<span style="font-weight:400;color:var(--fg-2);font-size:12px">${c ? condName(c) : ""}</span></h4>
@@ -1060,6 +1091,10 @@ function shipPopupHtml(v) {
   if (inPort && calls[0] === inPort) { h += block(calls[0], "In port now"); if (calls[1]) h += block(calls[1], "Next port"); }
   else if (calls[0]) { h += block(calls[0], "Next port"); if (calls[1]) h += block(calls[1], "Then"); }
   else h += `<div class="port">Open ${esc(v.open_pos || "")} ${esc(v.open_date || "")}</div>`;
+  const curVoy = (calls[0] && calls[0].voy) || "", pc = (v.cargo || []).find(c => c.ref === curVoy) || (v.cargo || [])[0];
+  if (pc) h += `<div class="port"><div class="pn"><small>Cargo ${esc(pc.ref)}</small></div><div>${dash(pc.product)}${pc.qty ? " · " + esc(pc.qty) : ""}</div>
+    <dl><dt>Sold to</dt><dd style="font-family:var(--sans)">${dash(pc.sale)}</dd><dt>Delivery</dt><dd style="font-family:var(--sans)">${dash(pc.delivery_window)}</dd><dt>Credit</dt><dd>${creditChip(pc.credit)}</dd></dl></div>`;
+  if (v.noon && v.noon.eta) h += `<div class="sub" style="margin:6px 0 0">Master's ${esc(v.noon.eta_kind || "ETA")} (noon report): ${esc(v.noon.eta)}</div>`;
   const sr = sigLatest(v);
   if (sr) h += `<div class="sub" style="margin:6px 0 0">Signal AIS ${esc(sr.day)}: ${esc(sr.move)}${sr.sog ? ", " + (+sr.sog).toFixed(1) + " kn" : ""} · AIS destination ${esc(sr.dest || "–")}${sr.eta ? ", ETA " + fmt(new Date(sr.eta)) : ""}</div>`;
   if (st && st.pr && st.pr.state === "sea" && st.pr.seg && st.pr.seg.path && st.pr.frac != null && st.src !== "live") {
@@ -1366,6 +1401,7 @@ function renderVoyages(v) {
   v.stops.forEach((s, i) => { const key = s.voy || "Current voyage"; let g = groups[groups.length - 1];
     if (!g || g.key !== key) groups.push(g = { key, idx: [] }); g.idx.push(i); });
   if (!groups.length) groups.push({ key: "No voyage scheduled", idx: [] });
+  const usedCargo = new Set();
   let html = "";
   groups.forEach((g, gi) => {
     const stops = g.idx.map(i => v.stops[i]);
@@ -1378,11 +1414,11 @@ function renderVoyages(v) {
     const items = [];
     if (gi === 0 && v.origin) items.push({ code: "S", cls: "start", name: v.origin.name, tm: `${fDT(T(v.origin.dep))}`, note: v.origin.est === false ? "Departed" : `Departed; time estimated at ${DATA.speed_kn} kn`, est: v.origin.est !== false, t: T(v.origin.dep) });
     if (prevStop) items.push({ code: actCode(prevStop.act), name: prevStop.name, tm: `ETS ${fDT(T(prevStop.dep))}`, note: "End of previous voyage", t: T(prevStop.dep) });
-    stops.forEach(s => items.push({ code: actCode(s.act), name: s.name, act: s.act, tm: `${s.arr ? fDT(T(s.arr)) : "Alongside"}${s.dep && s.dep !== s.arr ? " | " + fDT(T(s.dep)) : ""}`,
-      note: s.note, tbc: s.tbc, est: s.est_arr || s.est_dep, t: T(s.arr || s.dep), t1: T(s.dep) }));
+    stops.forEach(s => items.push({ code: actCode(s.act), name: s.name, act: s.act, tm: `${s.arr ? fDT(T(s.arr)) : "Alongside"}${s.etb ? " | ETB " + fDT(T(s.etb)) + (s.agent && (s.agent.berthed) ? " (all fast)" : "") : ""}${s.dep && s.dep !== s.arr ? " | " + fDT(T(s.dep)) : ""}`,
+      note: [s.note, s.agent ? `${s.agent.source}: ${s.agent.note}${s.agent.shifted ? `; ETS and later calls moved ${s.agent.shifted} h later (est.)` : ""}` : "", s.shifted && !s.agent ? `Moved ${s.shifted} h later after an agent's ETB (est.)` : ""].filter(Boolean).join(" · "), tbc: s.tbc, est: s.est_arr || s.est_dep, t: T(s.arr || s.dep), t1: T(s.dep) }));
     if (gi === 0 && v.fix && v.segsEff) {
-      items.push({ code: "A", name: v.fix.src === "AIS" ? "Last AIS position" : v.fix.src === "Signal" ? "Signal AIS position" : "Reported position", tm: fDT(new Date(v.fix.t)),
-        note: `${v.fix.lat.toFixed(2)}°, ${v.fix.lon.toFixed(2)}°${v.fix.sog != null ? " · " + (+v.fix.sog).toFixed(1) + " kn" : ""}${v.fix.src === "Manual" ? " · typed in" : v.fix.src === "Signal" ? ` · ${v.fix.rec.move}, ${v.fix.rec.state} · daily average` : " · ship now out of AIS range"}`, t: new Date(v.fix.t) });
+      items.push({ code: "A", name: v.fix.src === "AIS" ? "Last AIS position" : v.fix.src === "Signal" ? "Signal AIS position" : v.fix.src === "Noon" ? "Noon report position" : "Reported position", tm: fDT(new Date(v.fix.t)),
+        note: `${v.fix.lat.toFixed(2)}°, ${v.fix.lon.toFixed(2)}°${v.fix.sog != null ? " · " + (+v.fix.sog).toFixed(1) + " kn" : ""}${v.fix.src === "Manual" ? " · typed in" : v.fix.src === "Noon" ? ` · ${esc(v.fix.rec.where || "")}${v.fix.rec.cond ? ", " + esc(v.fix.rec.cond) : ""}` : v.fix.src === "Signal" ? ` · ${v.fix.rec.move}, ${v.fix.rec.state} · daily average` : " · ship now out of AIS range"}`, t: new Date(v.fix.t) });
       items.sort((a, b) => (a.t || 0) - (b.t || 0));
     }
     // insert the "now" row
@@ -1394,10 +1430,12 @@ function renderVoyages(v) {
     }
     const label = gi === 0 && v.origin ? `${v.origin.name.split(",")[0]} – ${to.split(",")[0]}` : stops.length > 1 ? `${stops[0].name.split(",")[0]} – ${to.split(",")[0]}` : `${from.split(",")[0]} – ${to.split(",")[0]}`;
     if (q && !JSON.stringify(items).toLowerCase().includes(q) && !label.toLowerCase().includes(q)) return;
+    const gCargo = (v.cargo || []).find(c => c.ref && g.key.replace(/\s/g, "") === c.ref.replace(/\s/g, ""));
+    if (gCargo) usedCargo.add(gCargo);
     html += `<details class="voy ${active ? "open" : ""}" ${active || gi === 0 ? "open" : ""}><summary>
       <svg class="chev" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
       <span class="vno">${esc(g.key.replace("Next voyage", "Next"))}</span><span class="vt">${esc(label)}</span><span></span>
-      <span class="vsub">${fD(t0)} | ${esc((v.cargoes || "").split("/")[0].trim())} | ${esc(kdwt(v))} DWT</span></summary><div class="calls">`;
+      <span class="vsub">${fD(t0)} | ${esc(gCargo ? gCargo.product : (v.cargoes || "").split("/")[0].trim())}${gCargo && gCargo.qty ? " | " + esc(gCargo.qty.replace(/ bbls.*$/i, "")) + " bbls" : ""} | ${esc(kdwt(v))} DWT</span></summary>${gCargo ? cargoBlock(gCargo) : ""}<div class="calls">`;
     items.forEach((it, k) => {
       const nxt = items.slice(k + 1).find(x => x.t);
       const gap = it.t && nxt && nxt.t ? days(nxt.t - (it.t1 || it.t)) : "";
@@ -1414,6 +1452,8 @@ function renderVoyages(v) {
     if (!items.length) html += `<div class="nt">${esc(v.remarks)}</div>`;
     html += `</div></details>`;
   });
+  const extra = (v.cargo || []).filter(c => !usedCargo.has(c));
+  if (extra.length) html += `<div class="sect">Cargo${OPS_DATE ? " · ops update " + OPS_DATE : ""}</div>` + extra.map(c => `<div class="voy">${cargoBlock(c)}</div>`).join("");
   if (v.window) html += `<div class="voy"><div class="remark"><b>${esc(v.window.label)}:</b> ${fD(T(v.window.start))} – ${fD(T(v.window.end))}</div></div>`;
   html += `<div class="sect">Remarks as reported</div><div class="voy"><div class="remark">${esc(v.remarks)}</div></div>`;
   body.innerHTML = html;
@@ -1457,9 +1497,17 @@ function renderCard() {
       <dt>Speed</dt><dd>${r.sog != null ? (+r.sog).toFixed(1) + " kn" : "–"}${r.heading ? " " + esc(r.heading) : ""}</dd>
       <dt>AIS destination</dt><dd>${esc(r.dest || "–")}</dd><dt>AIS ETA</dt><dd>${r.eta ? fDT(new Date(r.eta)) : "–"}</dd>
       <dt>Draught</dt><dd>${r.draught != null ? r.draught + " m" : "–"}</dd>${r.days_since_ais ? `<dt>Last AIS</dt><dd>${r.days_since_ais} day(s) before</dd>` : ""}</dl></section>`; })() : ""}
+    ${v.noon ? `<section><h4>Noon report ${v.noon.time ? `<span style="font-weight:400;color:var(--fg-3)">· ${fDT(new Date(v.noon.time))}</span>` : ""}</h4><dl class="kv">
+      ${v.noon.time ? `<dt>Position</dt><dd>${v.noon.lat.toFixed(2)}°, ${v.noon.lon.toFixed(2)}°</dd><dt>Status</dt><dd>${esc(v.noon.where || "–")}</dd>
+      <dt>Speed</dt><dd>${v.noon.sog != null ? v.noon.sog.toFixed(1) + " kn" : "–"}${v.noon.hdg != null ? " · " + v.noon.hdg + "°" : ""}</dd><dt>Condition</dt><dd>${esc(v.noon.cond || "–")}</dd>` : `<dt>Report</dt><dd>No recent noon report</dd>`}
+      ${v.noon.eta ? `<dt>Master's ${esc(v.noon.eta_kind || "ETA")}</dt><dd>${esc(v.noon.eta)}</dd>` : ""}</dl></section>` : ""}
     <section><h4>Position report</h4><div style="display:flex;gap:6px;flex-wrap:wrap">
       <button class="btn" id="posBtn" type="button" style="padding:4px 10px;font-size:12px">Update position…</button>
       ${(LS.get("fixes", {}))[v.name.toUpperCase()] ? `<button class="btn" id="posClr" type="button" style="padding:4px 10px;font-size:12px">Clear typed position</button>` : ""}</div></section>
+    ${(v.cargo || []).length ? `<section><h4>Cargo <span style="font-weight:400;color:var(--fg-3)">· ops update ${OPS_DATE}</span></h4>${v.cargo.map(c => `<dl class="kv" style="margin-bottom:6px">
+      <dt>Ref</dt><dd>${esc(c.ref)}</dd><dt>Product</dt><dd>${dash(c.product)}</dd><dt>Quantity</dt><dd>${dash(c.qty)}</dd>
+      <dt>Bought from</dt><dd>${dash(c.buy)}</dd><dt>Loading window</dt><dd>${dash(c.loading_window)}</dd>
+      <dt>Sold to</dt><dd>${dash(c.sale)}</dd><dt>Delivery window</dt><dd>${dash(c.delivery_window)}</dd><dt>Credit</dt><dd>${creditChip(c.credit)}</dd></dl>`).join("")}</section>` : ""}
     <section><h4>Availability</h4><dl class="kv"><dt>Condition</dt><dd>${condName(condition(v, tNow)) || "–"}</dd><dt>Open position</dt><dd>${esc(v.open_pos || "–")}</dd><dt>Open date</dt><dd>${esc(v.open_date || "–")}</dd><dt>Last 3 cargoes</dt><dd>${esc(v.cargoes || "–")}</dd></dl></section>
     ${c ? `<section><h4>Charter</h4><dl class="kv"><dt>Delivered</dt><dd>${esc(String(c.delivery || "–").split("/")[0])}</dd>
       <dt>Redelivery</dt><dd>${c.earliest ? fDd(T(c.earliest + "T00:00")) + " – " + fD(T(c.latest + "T00:00")) : "TBC"}</dd></dl></section>` : ""}`;
@@ -1523,6 +1571,45 @@ function renderGantt() {
   s += `<line class="now" x1="${x(tNow)}" x2="${x(tNow)}" y1="${top - 6}" y2="${H - 6}"/><text x="${x(tNow) + (x(tNow) > W - 70 ? -4 : 4)}" text-anchor="${x(tNow) > W - 70 ? "end" : "start"}" y="${H - 10}" style="fill:var(--accent);font-weight:600">${fDd(new Date(tNow))}</text></svg>`;
   box.innerHTML = s;
   box.querySelectorAll(".vn").forEach(n => n.onclick = () => { setView("live"); select(+n.dataset.v); });
+}
+
+/* ------------------------------------------------------------ cargoes (operations update email) */
+const OPS_DATE = DATA.ops_source && DATA.ops_source.date ? fDd(T(DATA.ops_source.date + "T00:00")) : "";
+const dash = x => x ? esc(x) : "–";
+function creditChip(c) {
+  if (!c) return '<span class="cr">–</span>';
+  const k = /^(ok|approved|cleared|yes)/i.test(c) ? "ok" : /tbc|pending/i.test(c) ? "tbc" : /declin|reject|hold|no$/i.test(c) ? "bad" : "";
+  return `<span class="cr ${k}" title="Credit status as reported">${esc(c)}</span>`;
+}
+function cargoBlock(c) {
+  return `<div class="cargo"><div class="ch"><b>${dash(c.product)}</b><span class="ref">${esc(c.ref)}</span>${c.qty ? `<span>${esc(c.qty)}${/bbl/i.test(c.qty) ? "" : " bbls"}</span>` : ""}${c.asof && DATA.ops_source && c.asof !== DATA.ops_source.date ? `<span class="ref">as of ${fDd(T(c.asof + "T00:00"))}</span>` : ""}<span style="margin-left:auto">Credit ${creditChip(c.credit)}</span></div>
+    <dl><dt>Bought from</dt><dd>${dash(c.buy)}</dd><dt>Sold to</dt><dd>${dash(c.sale)}</dd>
+      <dt>Load port</dt><dd>${dash(c.loadport)}</dd><dt>Discharge</dt><dd>${dash(c.disport)}</dd>
+      <dt>Loading window</dt><dd>${dash(c.loading_window)}</dd><dt>Delivery window</dt><dd>${dash(c.delivery_window)}</dd>
+      ${c.bl || c.dem ? `<dt>B/L</dt><dd>${dash(c.bl)}</dd><dt>Dem rate</dt><dd>${c.dem ? "$" + esc(c.dem) + "/day" : "–"}</dd>` : ""}</dl>
+    ${c.update ? `<details><summary>Ops update${OPS_DATE ? " (" + OPS_DATE + ")" : ""}</summary><pre>${esc(c.update)}</pre></details>` : ""}</div>`;
+}
+function upCell(u) {
+  if (!u) return "–";
+  const lines = u.split("\n");
+  return lines.length <= 3 ? esc(u) : `<details><summary style="cursor:pointer">${esc(lines.slice(0, 2).join("\n"))} …</summary>${esc(lines.slice(2).join("\n"))}</details>`;
+}
+function renderCargo() {
+  const rows = DATA.ops || [];
+  const fleetIdx = name => { const k = String(name).toUpperCase().replace(/\W/g, "").replace(/([A-Z])I$/, "$11"); return V.findIndex(v => v.name.toUpperCase().replace(/\W/g, "") === k); };
+  let h = `<h2>Cargoes</h2><p class="lede">From ${DATA.ops_source ? `"${esc(DATA.ops_source.subject)}"` : "the operations update"}. Highlighted rows are ships in this tracker; click one to see it on the map. "Bought from" is the BUY column, "Sold to" the SALE column.</p>
+  <div class="tablebox"><table class="t"><thead><tr><th>Vessel</th><th>Ref</th><th>Product</th><th>Quantity (bbls)</th><th>Bought from</th><th>Load port</th><th>Loading window</th><th>Sold to</th><th>Discharge port</th><th>Delivery window</th><th>Credit status</th><th>Operator</th><th>Ops update</th></tr></thead><tbody>`;
+  rows.forEach(c => {
+    const i = fleetIdx(c.vessel);
+    h += `<tr class="${i >= 0 ? "mine" : ""}"><td>${i >= 0 ? `<a href="#" data-v="${i}" style="color:var(--accent);font-weight:600">${esc(titleCase(V[i].name))}</a>` : esc(/^TBN$/i.test(c.vessel) ? "TBN" : titleCase(c.vessel || "–"))}</td>
+      <td class="mono" style="font-size:12px">${dash(c.ref)}</td><td>${dash(c.product)}</td><td class="n">${dash(c.qty)}</td><td>${dash(c.buy)}</td><td>${dash(c.loadport)}</td>
+      <td>${dash(c.loading_window)}</td><td>${dash(c.sale)}</td><td>${dash(c.disport)}</td><td>${dash(c.delivery_window)}</td><td>${creditChip(c.credit)}</td>
+      <td>${dash(c.operator)}</td><td class="up">${upCell(c.update)}</td></tr>`;
+  });
+  h += `</tbody></table></div>`;
+  if (rows.some(c => /^[\d,.]+$/.test(c.credit))) h += `<p class="lede" style="margin-top:10px">A number in the credit status column (for example Bom Dia) is shown as written in the email; it may be a demurrage rate in the wrong column.</p>`;
+  const el = document.getElementById("cargoBody"); el.innerHTML = h;
+  el.querySelectorAll("a[data-v]").forEach(a => a.onclick = e => { e.preventDefault(); setView("live"); select(+a.dataset.v); });
 }
 
 /* ------------------------------------------------------------ particulars */
@@ -1955,12 +2042,15 @@ function setView(name) {
   document.getElementById("v-sched").hidden = name !== "sched";
   document.getElementById("v-part").hidden = name !== "part";
   document.getElementById("v-wx").hidden = name !== "wx";
+  document.getElementById("v-cargo").hidden = name !== "cargo";
+  if (name === "cargo") renderCargo();
   if (name === "wx") renderWx(); else placeMap(false);
   if (name === "sched") renderGantt();
   if (name === "part") renderPart();
   if (name === "live" && map) setTimeout(() => map.invalidateSize(), 0);
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => setView(b.dataset.view));
+if (!(DATA.ops || []).length) document.querySelector('.tabs button[data-view="cargo"]').hidden = true;   // public version has no cargo data
 document.getElementById("backBtn").onclick = () => select(null);
 
 // bottom vessel tabs
@@ -1980,7 +2070,7 @@ document.getElementById("playBtn").onclick = () => {
   playPos = +slider.value;
   ico.innerHTML = '<path d="M2 1h3v10H2zM7 1h3v10H7z"/>';
   playing = setInterval(() => {
-    const x = Math.min(1000, playPos + PLAY_STEP); playPos = x; slider.value = x; tNow = fromSlider(x); refresh(false);
+    const x = Math.min(1000, playPos + playStep()); playPos = x; slider.value = x; tNow = fromSlider(x); refresh(false);
     if (x >= 1000) document.getElementById("playBtn").click();
   }, 60);
 };
