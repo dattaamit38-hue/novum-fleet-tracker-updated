@@ -2063,11 +2063,11 @@ slider.oninput = () => { tNow = fromSlider(+slider.value); refresh(false); };
 document.getElementById("nowBtn").onclick = () => { tNow = Math.min(Math.max(Date.now(), RANGE0.getTime()), RANGE1.getTime()); slider.value = toSlider(tNow); refresh(false); };
 let playing = null, playPos = 0;
 const PLAY_STEP = 0.8;   // slider units per 60 ms frame: 40% of the original speed (was 2)
-// Zoomed in, the date advances more slowly: half as fast for each zoom level in from the fleet view (zoom 3),
-// so ships keep about the same speed across the screen. Zoomed out further, it stays at PLAY_STEP.
-const PLAY_REF_ZOOM = 3;
+// Zoomed in, the date advances more slowly: x PLAY_ZOOM_FACTOR for each zoom level in from the fleet view (zoom 3).
+// 0.7 = 30% slower per level (gentler than halving). Zoomed out further, it stays at PLAY_STEP.
+const PLAY_REF_ZOOM = 3, PLAY_ZOOM_FACTOR = 0.7;
 const playStep = () => { const z = map && typeof map.getZoom === "function" ? +map.getZoom() : PLAY_REF_ZOOM;
-  return PLAY_STEP * Math.pow(2, Math.min(0, PLAY_REF_ZOOM - (isFinite(z) ? z : PLAY_REF_ZOOM))); };
+  return PLAY_STEP * Math.pow(PLAY_ZOOM_FACTOR, Math.max(0, (isFinite(z) ? z : PLAY_REF_ZOOM) - PLAY_REF_ZOOM)); };
 document.getElementById("playBtn").onclick = () => {
   const ico = document.getElementById("playIco");
   if (playing) { clearInterval(playing); playing = null; ico.innerHTML = '<path d="M2 1l9 5-9 5z"/>'; return; }
