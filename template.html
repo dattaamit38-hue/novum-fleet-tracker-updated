@@ -905,7 +905,8 @@ function alerts() {
   });
   V.forEach(v => {   // where Signal AIS puts the ship vs where the schedule does at the same time
     const r = sigLatest(v); if (!r || !v.stops.length) return;
-    const t = sigTime(r), keep = v.segsEff; v.segsEff = null; const pr = projected(v, t); v.segsEff = keep;
+    const t = sigTime(r); if (t < REPORT.getTime() - 12 * HOUR) return;   // older than the position list: superseded by it
+    const keep = v.segsEff; v.segsEff = null; const pr = projected(v, t); v.segsEff = keep;
     if (!pr || pr.state === "region") return;
     const d = nmDist([r.lat, r.lon], [pr.ll[0], lon180(pr.ll[1])]);
     if (/stopped/i.test(r.move || "") && pr.state === "sea" && d > 30)
