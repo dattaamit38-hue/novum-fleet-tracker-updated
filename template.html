@@ -441,8 +441,10 @@ dialog p { margin: 0 0 12px; color: var(--fg-2); font-size: 13px; }
 <dialog id="gifDlg">
   <div class="hd"><h3>Export animation as GIF</h3><button class="btn" id="gifX" type="button" aria-label="Close">✕</button></div>
   <div class="bd">
-    <p>Makes an animated GIF of the whole fleet moving along its schedule, with routes, ship names and the date. You can paste it into an email or attach it.</p>
+    <p>Makes an animated GIF of the fleet (all ships, or zoomed in on the Caribbean and US Gulf) moving along its schedule, with routes, ship names and the date. You can paste it into an email or attach it.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="grid-column:1 / -1"><label for="gifView">Area</label><select id="gifView" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:4px;background:var(--panel-2);color:var(--fg)">
+        <option value="all" selected>Whole fleet (all ships)</option><option value="carib">Caribbean &amp; US Gulf (zoomed in)</option></select></div>
       <div><label for="gifSize">Size</label><select id="gifSize" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:4px;background:var(--panel-2);color:var(--fg)">
         <option value="720x450">Email, 720 × 450 (smallest file)</option><option value="960x600" selected>Standard, 960 × 600</option><option value="1280x800">Large, 1280 × 800</option></select></div>
       <div><label for="gifStep">Speed</label><select id="gifStep" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:4px;background:var(--panel-2);color:var(--fg)">
@@ -1825,16 +1827,21 @@ function makeIndexer(pal) {
 }
 const hexRgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
-async function makeGif(W, H, stepH, onProgress) {
-  // 1. view: every port, route point and ship position east of 130°W (keeps the Atlantic in frame)
+// GIF areas. "carib": the Caribbean and the US Gulf, from Texas to Guyana and the Leewards.
+const GIF_AREAS = { carib: { label: "Caribbean & US Gulf", la0: 4.0, la1: 31.0, lo0: -98.5, lo1: -55.5 } };
+async function makeGif(W, H, stepH, onProgress, view) {
+  // 1. view: every port, route point and ship position east of 130°W (keeps the Atlantic in frame), or a fixed area
+  const area = GIF_AREAS[view] || null;
   const pts = [];
   V.forEach(v => v.segs.forEach(g => { if (g.path) pts.push(...g.path); else if (g.stop) pts.push([g.stop.lat, g.stop.lon]); }));
   const use = pts.filter(p => p[1] > -130);
   let la0 = Math.min(...use.map(p => p[0])), la1 = Math.max(...use.map(p => p[0])), lo0 = Math.min(...use.map(p => p[1])), lo1 = Math.max(...use.map(p => p[1]));
+  if (area) ({ la0, la1, lo0, lo1 } = area);
+  const inArea = ll => !area || (ll[0] >= area.la0 && ll[0] <= area.la1 && ll[1] >= area.lo0 && ll[1] <= area.lo1);
   const mx = lo => (lo + 180) / 360, my = la => { const s = Math.sin(la * Math.PI / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
   const HEAD = Math.round(H * 0.085), mapH = H - HEAD;
   let x0 = mx(lo0), x1 = mx(lo1), y0 = my(la1), y1 = my(la0);
-  const padX = (x1 - x0) * 0.06, padY = (y1 - y0) * 0.08; x0 -= padX; x1 += padX; y0 -= padY; y1 += padY;
+  const padX = area ? 0 : (x1 - x0) * 0.06, padY = area ? 0 : (y1 - y0) * 0.08; x0 -= padX; x1 += padX; y0 -= padY; y1 += padY;
   // match aspect ratio
   const ar = W / mapH;
   if ((x1 - x0) / (y1 - y0) < ar) { const c = (x0 + x1) / 2, w = (y1 - y0) * ar; x0 = c - w / 2; x1 = c + w / 2; }
@@ -1877,8 +1884,9 @@ async function makeGif(W, H, stepH, onProgress) {
   bc.fillStyle = "#ffffff"; bc.fillRect(0, 0, W, HEAD);
   bc.fillStyle = "#dbe1ea"; bc.fillRect(0, HEAD - 1, W, 1);
   bc.fillStyle = "#1d2735"; bc.font = `600 ${F(Math.round(20 * fs))}`; bc.textBaseline = "middle";
-  bc.fillText("Novum fleet schedule", 14 * fs, HEAD / 2);
-  const tw = bc.measureText("Novum fleet schedule").width;
+  const title = "Novum fleet schedule" + (area ? " · " + area.label : "");
+  bc.fillText(title, 14 * fs, HEAD / 2);
+  const tw = bc.measureText(title).width;
   bc.fillStyle = "#5a6779"; bc.font = F(Math.round(13 * fs));
   bc.fillText(`Projected from the position list of ${fD(REPORT)}`, 14 * fs + tw + 14 * fs, HEAD / 2);
   const drawPath = (ctx, path, color, alpha, width, dash) => {
@@ -1889,7 +1897,7 @@ async function makeGif(W, H, stepH, onProgress) {
   V.forEach(v => v.stops.forEach(s => { if (portsSeen.has(s.port) || s.act === "Transit" || s.act === "AIS fix") return; portsSeen.add(s.port);
     const [x, y] = toPx([s.lat, s.lon]); bc.fillStyle = "#5a6779"; bc.strokeStyle = "#fff"; bc.lineWidth = 1.5; bc.beginPath(); bc.arc(x, y, 3 * fs, 0, 7); bc.fill(); bc.stroke(); }));
   // legend
-  const legendV = V.filter(v => v.stops.length);
+  const legendV = V.filter(v => v.stops.length && (!area || v.segs.some(g => (g.path || (g.stop ? [[g.stop.lat, g.stop.lon]] : [])).some(inArea))));
   const lh = 17 * fs, lw = 150 * fs, lx = 10 * fs, ly = H - 10 * fs - lh * Math.ceil(legendV.length / 2) - 10 * fs;
   bc.fillStyle = "rgba(255,255,255,.92)"; bc.strokeStyle = "#dbe1ea"; bc.lineWidth = 1;
   bc.beginPath(); bc.roundRect ? bc.roundRect(lx, ly, lw * 2 + 10 * fs, H - ly - 10 * fs, 5) : bc.rect(lx, ly, lw * 2 + 10 * fs, H - ly - 10 * fs); bc.fill(); bc.stroke();
@@ -1938,7 +1946,7 @@ async function makeGif(W, H, stepH, onProgress) {
       placed.push([lx0, ly, lw0]);
       if (ly !== y) { ctx.strokeStyle = "rgba(29,39,53,.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + r * 0.7, y + r * 0.7); ctx.lineTo(lx0 - 2, ly); ctx.stroke(); }
       y = ly;
-      ctx.lineWidth = 3.5 * fs; ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.strokeText(label, lx0, y); ctx.fillStyle = "#1d2735"; ctx.fillText(label, lx0, y);
+      ctx.lineWidth = 3.5 * fs; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.strokeText(label, lx0, y); ctx.fillStyle = "#1d2735"; ctx.fillText(label, lx0, y);
       if (cnd) { const bx = lx0 + ctx.measureText(label).width + 4 * fs, bs = 13 * fs;
         ctx.fillStyle = cnd === "L" ? "#1d2735" : "#ffffff"; ctx.strokeStyle = "#1d2735"; ctx.lineWidth = 1.5 * fs;
         ctx.beginPath(); ctx.rect(bx, y - bs / 2, bs, bs); ctx.fill(); ctx.stroke();
@@ -1979,7 +1987,9 @@ document.getElementById("gifGo").onclick = async () => {
   go.disabled = true; dl.hidden = true; document.getElementById("gifOut").hidden = true; document.getElementById("gifProg").hidden = false;
   const bar = document.getElementById("gifBar"), msg = document.getElementById("gifMsg");
   try {
-    const r = await makeGif(W, H, step, (f, m) => { bar.style.width = Math.round(f * 100) + "%"; msg.textContent = m; });
+    const view = document.getElementById("gifView").value;
+    const r = await makeGif(W, H, step, (f, m) => { bar.style.width = Math.round(f * 100) + "%"; msg.textContent = m; }, view);
+    dl.download = view === "carib" ? "novum-fleet-caribbean-usgulf.gif" : "novum-fleet-schedule.gif";
     const url = URL.createObjectURL(r.blob);
     document.getElementById("gifImg").src = url; document.getElementById("gifOut").hidden = false;
     dl.href = url; dl.hidden = false;
