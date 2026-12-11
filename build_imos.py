@@ -32,12 +32,19 @@ SIGNAL_ADDED = HERE / "data" / "signal_added_vessels.xlsx"
 EXTRA = [
     dict(name="BOM DIA", imo="9390173", mmsi="636014423", flag="Liberia", year=2009, dwt=110.0, loa=248, beam=44,
          type="Aframax tanker",
-         # 30 Nov (Novum): en route to Punta Cardon, ETA 05/1200LT. Last Signal position 29 Nov, Delaware River.
-         status="At sea", current="En route to Punta Cardón, ETA 05 Dec 12:00 LT (Novum, 30 Nov)",
-         stops=[dict(port="Delaware", arr=None, dep=None, act="Port call", voy="Signal voy 125", tbc=True,
+         # 10 Dec (operations update): NOR Cardón 05 Dec; ETB 10 Dec PM; loading from 10 Dec LPM; for Texas City.
+         # No ETS or Texas City ETA given: ETS assumed about 2½ days after loading starts, ETA at 12 kn (both est.).
+         # Cargo details stay in the internal page only.
+         status="Loading at Punta Cardón",
+         current="At Punta Cardón: NOR 05 Dec; ETB 10 Dec PM; loading from 10 Dec LPM; then Texas City (ops update, 10 Dec)",
+         stops=[dict(port="Delaware", arr=None, dep=None, act="Port call", voy="", tbc=True,
                      note="Signal AIS 29 Nov: stopped in the Delaware River; departure time not reported"),
-                dict(port="PuntaCardon", arr="2026-12-05T12:00", dep=None, act="Discharge", voy="Signal voy 125", tbc=False,
-                     note="En route to Punta Cardon, ETA 05/1200LT (Novum, 30 Nov); to discharge")]),
+                dict(port="PuntaCardon", arr="2026-12-05T12:00", etb="2026-12-10T16:00", dep="2026-12-13T06:00", est_dep=True,
+                     act="Load", voy="26DPP170", tbc=True,
+                     note="NOR Cardón 05 Dec (AGW, TBC); ETB 10 PM; loading from 10 LPM. No ETS given: assumed about "
+                          "2½ days' loading, sailing about 13 Dec 06:00 (est.)"),
+                dict(port="TexasCity", arr=None, dep=None, act="Discharge", voy="26DPP170", tbc=True,
+                     note="Discharge at Texas City; no ETA given, worked out at 12 kn (est.)")]),
     dict(name="MONTE TAMARO", imo="9393096", mmsi="636026194", flag="Liberia", year=2009, dwt=75.0, loa=229, beam=33,
          type="Panamax (LR1) tanker",
          # 10 Dec (operations update): all fast Punta Cardón 06 Dec AM, loaded 06-08 Dec, sailed 10 Dec 01:30 LT,
@@ -635,7 +642,7 @@ def build():
         stops = [dict(s) for s in x.get("stops", [])]
         for st in stops:
             st["name"], st["lat"], st["lon"] = B.PORTS[st["port"]]
-            st["est_dep"] = st["est_arr"] = False
+            st["est_dep"], st["est_arr"] = st.get("est_dep", False), st.get("est_arr", False)
         legs = []
         for i in range(len(stops) - 1):
             a, c = stops[i], stops[i + 1]
@@ -643,6 +650,8 @@ def build():
             kn = c.pop("speed", None) or B.SPEED_KN
             if a["dep"] is None and c["arr"]:
                 a["dep"], a["est_dep"] = B.iso(B.t(c["arr"]) - dt.timedelta(hours=d / kn)), True
+            if c["arr"] is None and a["dep"]:
+                c["arr"], c["est_arr"] = B.iso(B.t(a["dep"]) + dt.timedelta(hours=d / kn)), True
             legs.append(dict(path=p, nm=round(d)))
         if stops:
             end = stops[-1]
@@ -664,9 +673,10 @@ def build():
                             cargo=[o for o in ops if vessel_key(o["vessel"]) == vessel_key(x["name"])]))
         print(f"  {x['name']}: {len(track)} Signal days (last {last['day'] if last else '-'}); {len(stops)} stops")
     if EXTRA:
-        notes.append(dict(vessel="BOM DIA", text="Bom Dia: not in the IMOS report. En route to Punta Cardon, ETA 05 Dec 12:00 LT "
-                          "(Novum, 30 Nov). Last Signal position 29 Nov in the Delaware River; the departure time is not reported, "
-                          "so it is worked out from the ETA at 12 kn."))
+        notes.append(dict(vessel="BOM DIA", text="Bom Dia: not in the IMOS report or the position list. From the 10 Dec "
+                          "operations update: NOR Punta Cardón 05 Dec (AGW, TBC), ETB 10 Dec PM, loading from 10 Dec LPM, then "
+                          "discharge at Texas City. No ETS or Texas City ETA given: the map assumes about 2½ days' loading "
+                          "(sailing about 13 Dec 06:00) and 12 kn to Texas City; both are estimates."))
         notes.append(dict(vessel="MONTE TAMARO", text="Monte Tamaro: not in the IMOS report or the position list. From the 10 Dec "
                           "operations update: arrived Punta Cardón 03 Dec 21:00, all fast 06 Dec AM, loaded 06–08 Dec, sailed "
                           "10 Dec 01:30 LT; ETA Texas City 16 Dec (no time given, shown at noon). About 1,800 nm in 6½ days, roughly "
