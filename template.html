@@ -2070,7 +2070,7 @@ document.getElementById("playBtn").onclick = () => {
   playPos = +slider.value;
   ico.innerHTML = '<path d="M2 1h3v10H2zM7 1h3v10H7z"/>';
   playing = setInterval(() => {
-    const x = Math.min(1000, playPos + playStep()); playPos = x; slider.value = x; tNow = fromSlider(x); refresh(false);
+    const x = Math.min(1000, playPos + PLAY_STEP); playPos = x; slider.value = x; tNow = fromSlider(x); refresh(false);
     if (x >= 1000) document.getElementById("playBtn").click();
   }, 60);
 };
