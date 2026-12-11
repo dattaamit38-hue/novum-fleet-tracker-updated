@@ -714,7 +714,8 @@ def build():
     report_date = max(as_of.date(), dt.datetime.strptime(POSLIST_DATE, "%d %b %Y").date() if POSLIST else as_of.date())
     data = dict(report_date=report_date.isoformat(), speed_kn=B.SPEED_KN, source=SRC.name, notes=notes,
                 signal_file=sig_name, ops_source=ops_src, ops=ops,
-                generated=dt.datetime.now().strftime("%Y-%m-%d %H:%M"), vessels=vessels)
+                generated=dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
+                updated_utc=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), vessels=vessels)
     tpl = (HERE / "template.html").read_text()
     def write(name, d):
         html = tpl.replace("/*__DATA__*/null", json.dumps(d, separators=(",", ":"), default=str))

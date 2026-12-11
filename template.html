@@ -2041,7 +2041,7 @@ function refresh(refit) {
   if (!document.getElementById("v-wx").hidden && voyWxCache[wxSel]) voyWxCache[wxSel].then(d => { if (!document.getElementById("v-wx").hidden) drawVoyageChart(document.getElementById("wxChart"), V[wxSel], d); }).catch(() => {});
   if (refit) fit();
   document.getElementById("title").innerHTML = sel === null
-    ? `Novum fleet <span class="sub">• ${V.length} vessels • ${fD(REPORT)}</span>`
+    ? `Novum fleet <span class="sub">• ${V.length} vessels • ${DATA.updated_utc ? (() => { const u = new Date(DATA.updated_utc), z = (u.toLocaleTimeString("en-US", { timeZoneName: "short" }).split(" ").pop()); return `Updated ${fD(u)} ${p2(u.getHours())}:${p2(u.getMinutes())} ${z}`; })() : fD(REPORT)}</span>`
     : `${esc(titleCase(V[sel].name))} <span class="sub">(${esc(yr(V[sel]))}) • ${esc(V[sel].segment || "")} • Novum</span>`;
   document.querySelectorAll("#vtabs button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.v === "" ? null : +b.dataset.v) === sel)));
 }
