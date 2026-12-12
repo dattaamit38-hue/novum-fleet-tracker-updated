@@ -219,8 +219,8 @@ POSLIST = {
     "VICTORY": [
         dict(port="StJames", arr="2026-11-29T19:00", dep="2026-12-06T09:54", act="Load", voy="26DPP157", tbc=False,
              note="Loaded; departed St. James 06/0954LT"),
-        dict(port="Palenque", arr="2026-12-11T18:30", dep="2026-12-15T16:00", act="Discharge", voy="26DPP157", tbc=False,
-             note="Arrived RV position off Palenque 11/1830LT (master; list ETA 11/1900LT); internal transfer completes 13/0800LT; ETS 15 PM"),
+        dict(port="Palenque", arr="2026-12-11T19:00", dep="2026-12-15T16:00", act="Discharge", voy="26DPP157", tbc=False,
+             note="EOSP 11/1800LT, arrived RV position off Palenque 11/1900LT, internal transfer commenced 11/2200LT (master's SOF); internal transfer completes 13/0800LT; ETS 15 PM"),
         dict(port="Galveston", arr="2026-12-20T16:00", dep="2026-12-22T16:00", act="Load", voy="26DPP172", tbc=True,
              note="Next voyage: ETA Galveston 20 PM; ETS 22 PM"),
         dict(port="BarraNorte", arr="2027-01-03T18:00", dep=None, act="Transit", voy="26DPP172", tbc=True,
@@ -270,9 +270,9 @@ POSLIST_NOTES = [
     ("ASOPOS", "Asopos: next voyage 26DPP165: ETA NYH 13 Dec 14:00 (heavy weather expected); agent: anchor on arrival, berth not yet advised, ETD NY TBC (list ETS 16/0800LT); Guayanilla 21/1600LT to 23/1600LT; San Juan ETA 24/0400LT; open San Juan 26 Dec (TBC, shown at noon)."),
     ("VALLE BIANCA", "Valle Bianca: arrived Guayanilla 10 Dec 10:00 and drifted; master: all fast berth no. 4 on 11 Dec 10:36 (list had ETB 11/1200LT). ETS Guayanilla 13/0800LT; San Juan 13/1800LT to 15 AM; St. Eustatius 15/2100LT to 17 AM (TBC); Cristobal 21/0200LT; Balboa 23 PM (TBC, 2 days' waiting); open 25 Dec."),
     ("VALVERDE", "Valverde: ETA Dongying 28 Dec 09:00, ETS 30 AM; then bunkers at Dalian (ETA 30 PM); open 31 Dec (TBC)."),
-    ("VICTORY", "Victory: arrived RV position off Palenque 11 Dec 18:30 (list ETA 19:00); internal transfer completes 13/0800LT; ETS 15 PM. Next voyage 26DPP172: Galveston 20–22 Dec, Barra Norte 03 Jan LPM, Manaus 06 Jan PM to 16 Jan AM, ETA Guayanilla 23 Jan PM; open Guayanilla 23 Jan (TBC)."),
+    ("VICTORY", "Victory: arrived RV position off Palenque 11 Dec 19:00 (master's SOF); internal transfer started 11/2200LT, completes about 13/0800LT; ETS 15 PM. Next voyage 26DPP172: Galveston 20–22 Dec, Barra Norte 03 Jan LPM, Manaus 06 Jan PM to 16 Jan AM, ETA Guayanilla 23 Jan PM; open Guayanilla 23 Jan (TBC)."),
     ("HIGH CHALLENGE", "High Challenge: arrived Valencia 09 Dec 16:00, at anchorage S7. List: ETB 11 AM, ETS 13/0600LT; agent (11 Dec): berths after Ievoli Star sails, ETB about 11/2300LT; master re-tendered NOR 12 Dec 00:01 LT, still awaiting berth. Barcelona: ETA 13 PM, ETS 14 LPM (list; agent expects about 36 h alongside, berth on arrival). Redelivery to owners on/around 23–24 Dec."),
-    ("XANTHOS", "Xanthos: loading at Itacoatiara anchorage; ETS Ita 17 PM; Barra Norte 19 AM; Guayanilla 27 EAM to 29 AM; then San Juan, given as 'ETS San Juan 29/PM' and read as the ETA. Open 31 Dec (TBC)."),
+    ("XANTHOS", "Xanthos: loading at Itacoatiara anchorage since 10 Dec (master 11 Dec: ETC 16 PM); ETS Ita 17 PM; Barra Norte 19 AM; Guayanilla 27 EAM to 29 AM; then San Juan, given as 'ETS San Juan 29/PM' and read as the ETA. Open 31 Dec (TBC)."),
     ("ATA VOYAGER", "Ata Voyager: at sea to St. Croix (list ETA 12/0930LT, ETS 14/1200LT). Terminal (10 Dec) plans to berth her at DK9 late PM Mon 14 Dec, so the sailing is shown about 15 Dec (est.). New 11 Dec: after St. Croix she calls at Antigua to discharge part cargo for Monarca 1, then Georgetown (times worked out, est.; list had Georgetown 18/0200LT). Open 21 Dec (TBC)."),
     ("MONARCA 1", "Monarca 1: discharged at Vreed en Hoop 10/1800 to 11/0442LT; shifted to the Kingston terminal, Georgetown (all fast 11/1736LT, discharge commenced 11/1906LT); agent: sea pilot 12/1700LT for sailing (list ETS 13 AM). Orders 11 Dec: then proceed to Antigua for orders at 9 kn, to load there from Ata Voyager (arrival worked out at 9 kn, TBC)."),
 ]
@@ -300,8 +300,9 @@ NOON_REPORTS = {
 # Agents' latest ETB / ETS (Outlook, 10-11 Dec 2026). Local times. Only what agents (or port updates sent to them)
 # state; anything not given stays as in the position list. berthed = actual all-fast; etc = completion if given.
 AGENT_UPDATES = {
-    ("VALLE BIANCA", "Guayanilla"): dict(berthed="2026-12-11T10:36", source="Master's port log, 11 Dec 14:48Z",
-        note="Drifted off Guayanilla from 10 Dec 10:18; pilot on board 11 Dec 09:18; all fast berth no. 4 at 10:36 LT"),
+    ("VALLE BIANCA", "Guayanilla"): dict(berthed="2026-12-11T10:36", source="Master's port log, 12 Dec 02:48Z; agent Ayacol, 12 Dec 03:03Z",
+        note="Drifted off Guayanilla from 10 Dec 10:18; pilot on board 11 Dec 09:18; all fast berth no. 4 at 10:36 LT; "
+             "hoses connected and NOR accepted 16:00; discharge commenced 11/2212LT (after cargo clearance). No ETC given yet"),
     ("MONARCA 1", "VreedEnHoop"): dict(berthed="2026-12-10T16:36", etc="2026-12-11T04:42", ets="2026-12-11T16:42",
         source="Master's partial SOF and departure report, 11 Dec",
         note="All fast 10 Dec 16:36; discharge 10/1800 to 11/0442LT (completed); shifts to the Kingston berth, Georgetown: "
@@ -315,9 +316,9 @@ AGENT_UPDATES = {
         source="Terminal (OPT) to Novum, 10-11 Dec",
         note="Terminal plans to berth her at DK9 late PM Monday 14 Dec; on 11 Dec it confirmed DK9 is occupied by "
              "another vessel, so no berthing on arrival. ETS is an estimate (about 24 h to load)"),
-    ("MONARCA 1", "Georgetown"): dict(berthed="2026-12-11T17:36", source="Master's partial SOF, 11 Dec 20:00LT",
+    ("MONARCA 1", "Georgetown"): dict(berthed="2026-12-11T17:36", etc="2026-12-12T04:00", source="Master's partial SOF, 11 Dec 20:00LT",
         note="Shifted from Vreed en Hoop: unberthed 11/1642LT, all fast at the Kingston terminal 11/1736LT, NOR "
-             "accepted 17:36; discharge commenced 11/1906LT. Agent: sea pilot 12/1700LT for sailing"),
+             "accepted 17:36; discharge commenced 11/1906LT; master (11/2200LT): ETC 12/0400LT. Agent: sea pilot 12/1700LT for sailing"),
     ("HIGH CHALLENGE", "Barcelona"): dict(source="Agent Alfaship (Barcelona), 11 Dec 09:43Z",
         note="ETA Barcelona 13 Dec PM, subject to the Valencia sailing; berths on arrival at pier 26A (Álvarez de la Campa); "
              "about 36 h alongside"),
