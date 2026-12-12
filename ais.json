@@ -1,0 +1,23 @@
+{
+ "updated": "2026-12-12T18:53:43Z",
+ "status": "ok",
+ "positions_this_run": 0,
+ "listen_seconds": 1500,
+ "feed_check_houston_15s": 13,
+ "ships": {
+  "BOM DIA": {
+   "mmsi": "636014423",
+   "lat": 38.45836666666666,
+   "lon": -74.74141666666667,
+   "sog": 11.5,
+   "cog": 146,
+   "hdg": 147,
+   "nav": "Under way using engine",
+   "time": "2026-11-30T05:18:41Z",
+   "dest": "USMAH > VEPCN",
+   "draught": 8.9,
+   "imo": 9390173,
+   "eta": "05 Dec 12:00 UTC"
+  }
+ }
+}
