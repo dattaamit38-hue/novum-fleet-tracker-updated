@@ -43,7 +43,7 @@ EXTRA = [
                      act="Load", voy="26DPP170", tbc=True,
                      note='NOR 05 Dec; berthed 10 Dec PM; loading completed 14 Dec 07:48; sailed 15 Dec early (shown 04:00, est.)'),
                 dict(port="StCharles", arr="2026-12-20T23:00", dep=None, act="Discharge", voy="26DPP170", tbc=True,
-                     note='Discharge port changed from Texas City (15 Dec); window 20–22 Dec. ETA SW Pass 20 Dec 10:00, St. Charles 20 Dec 23:00; berth and ETB to follow from the agent')]),
+                     note='Discharge port changed from Texas City (15 Dec); window 20–22 Dec. ETA SW Pass 20 Dec 10:00, St. Charles 20 Dec 23:00 (master to confirm); river entry needs customs approval (up to 2 days); berth and ETB to follow')]),
     dict(name="MONTE TAMARO", imo="9393096", mmsi="636026194", flag="Liberia", year=2009, dwt=75.0, loa=229, beam=33,
          type="Panamax (LR1) tanker",
          # 10 Dec (operations update): all fast Punta Cardón 06 Dec AM, loaded 06-08 Dec, sailed 10 Dec 01:30 LT,
@@ -196,7 +196,7 @@ POSLIST = {
         dict(port="Guayanilla", arr="2026-12-10T10:00", etb="2026-12-11T12:00", dep="2026-12-13T08:00", act="Discharge",
              voy="26DPP132", tbc=False, note='All fast berth 4 11 Dec 10:36; discharge completed 12 Dec 17:36; bunkered; sailed 13 Dec'),
         dict(port="SanJuan", arr="2026-12-13T20:24", etb="2026-12-14T12:00", dep="2026-12-16T08:00", act="Discharge", voy="26DPP132", tbc=True,
-             note='Arrived 13 Dec 20:24; daylight-only pilotage (engine-control fault); all fast Pier D 14 Dec 12:30; discharge completed 16 Dec 01:12, hoses off 03:30; ETD 16 Dec early (est.); USCG clearance pending class survey report'),
+             note='Arrived 13 Dec 20:24; daylight-only pilotage (engine-control fault); all fast Pier D 14 Dec 12:30; discharge completed 16 Dec 01:12; bunkered 06:18–07:36; ETD not yet given (shown 16 Dec 12:00, est.); USCG clearance pending class survey report'),
         dict(port="StEustatius", arr="2026-12-17T09:00", dep="2026-12-19T12:00", act="Load", voy="26DPP173", tbc=True,
              note="Load (26DPP173); master's ETA 17 Dec 09:00, wsnp, subject to San Juan departure; ETS 19 Dec Noon (list); cargo carried on for delivery in Panama"),
         dict(port="Cristobal", arr="2026-12-23T05:00", dep=None, act="Transit", voy="26DPP132", tbc=True,
@@ -236,7 +236,7 @@ POSLIST = {
         dict(port="Valencia", arr="2026-12-09T16:00", etb="2026-12-11T08:00", dep="2026-12-13T09:00", act="Discharge",
              voy="26DPP151", tbc=False, note='All fast 12 Dec 07:30; discharge completed 13 Dec 06:06; sailed 13 Dec 10:24'),
         dict(port="Barcelona", arr="2026-12-14T00:24", dep="2026-12-16T04:00", act="Discharge", voy="26DPP151", tbc=True,
-             note='All fast pier 26A 14 Dec 03:24; discharge completed 15 Dec 15:36; bunkered 15–16 Dec; ETD 16 Dec AM–noon after residue disposal (shown 12:00, est.). Next: back-load at Barcelona for Skikda (TBC)')],
+             note='All fast pier 26A 14 Dec 03:24; discharge completed 15 Dec 15:36; bunkered and de-sludged; de-slopping awaits slop trucks; ETD berth 16 Dec 16:00 (master), then Barcelona anchorage to await berthing for the next load (Skikda for orders)')],
     "ATA VOYAGER": [
         dict(port="Georgetown", arr="2026-12-06T20:00", dep="2026-12-09T08:00", act="Discharge", voy="26DPP158", tbc=False,
              note='Discharged; sailed 09 Dec AM'),
@@ -259,11 +259,11 @@ POSLIST = {
 POSLIST_OPEN = {}   # where emails since the list change the open position / date (list text otherwise)
 POSLIST_STATUS = {   # where the list's remarks (and agents' updates) say more than the times do
     "ASOPOS": 'At anchor, Ambrose outer anchorage, New York (since 13 Dec, NOR tendered); ETB Bayonne Pier 5C 16 Dec PM (tentative), after the vessel at the berth sails',
-    "VALLE BIANCA": 'At San Juan, Pier D: discharge completed 16 Dec 01:12; ETD 16 Dec early (est.); USCG clearance pending class survey report; next St. Eustatius at 12 kn to load, then Balboa for orders',
+    "VALLE BIANCA": 'At San Juan, Pier D: discharge completed 16 Dec 01:12, bunkered 16 Dec AM; ETD not yet given (est. 16 Dec noon); USCG clearance pending class survey report; next St. Eustatius to load, then Balboa for orders',
     "VALVERDE": 'At sea, North Pacific, 13.1 kn; ETA Dongying 28 Dec 09:00 (master, wsnp); berthing TBC',
     "XANTHOS": 'At Itacoatiara anchorage, loading completed 16 Dec 01:18; pilots booked, ETS 16 Dec 23:00; Barra Norte 19 Dec AM; ETA Guayanilla 27 Dec (TBC)',
     "VICTORY": 'Drifting off Palenque since 11 Dec, waiting for weather (waves above the 1.5 m terminal limit); berthing about 17 Dec 08:00 (est., unconfirmed)',
-    "HIGH CHALLENGE": 'At Barcelona pier 26A: discharge completed, bunkered; ETD 16 Dec AM–noon after residue disposal (est.); then back-load at Barcelona for Skikda (TBC)',
+    "HIGH CHALLENGE": 'At Barcelona pier 26A: discharged and bunkered; de-slopping awaits slop trucks; ETD berth 16 Dec 16:00 (master), then anchorage awaiting berthing instructions to load at Barcelona; then Skikda for orders',
     "ATA VOYAGER": "At anchor off St. John's, Antigua (arrived 15 Dec 22:30, NOR tendered); berthing Sea Island Jetty 16 Dec 08:00 (pilot confirmed); ETS 16 Dec 20:00; next Georgetown 20 Dec",
     "MONARCA 1": 'At sea to Guayanilla (diverted from Antigua 15 Dec); ETA 17 Dec 14:30; loads at the barge pier, USCG attendance 18 Dec; then discharge at Aguirre, PR',
 }
@@ -294,7 +294,7 @@ NOON_REPORTS = {
 AGENT_UPDATES = {
     ("VALLE BIANCA", "Guayanilla"): dict(berthed="2026-12-11T10:36", etc="2026-12-12T17:36", ets="2026-12-13T07:00", source="Agent Ayacol, 13 Dec 01:23Z; master, 13 Dec 01:38Z",
         note=''),
-    ("VALLE BIANCA", "SanJuan"): dict(berthed="2026-12-14T12:25", etc="2026-12-16T01:12", ets="2026-12-16T04:00", ets_est=True, source="Master's port log, 15 Dec 02:38Z; agent Ayacol (San Juan), 14 Dec 16:28Z, 14:14Z and 13 Dec 17:17Z",
+    ("VALLE BIANCA", "SanJuan"): dict(berthed="2026-12-14T12:25", etc="2026-12-16T01:12", ets="2026-12-16T12:00", ets_est=True, source="Master's port log, 15 Dec 02:38Z; agent Ayacol (San Juan), 14 Dec 16:28Z, 14:14Z and 13 Dec 17:17Z",
         note=''),
     ("MONARCA 1", "VreedEnHoop"): dict(berthed="2026-12-10T16:36", etc="2026-12-11T04:42", ets="2026-12-11T16:42",
         source="Master's partial SOF and departure report, 11 Dec",
@@ -312,7 +312,7 @@ AGENT_UPDATES = {
         note=''),
     ("ASOPOS", "NYH"): dict(etb="2026-12-16T16:00", source="Agent Moran, 15 Dec 21:44Z; agent Moran, 14 Dec 22:20Z, 14:08Z and 12 Dec 21:16Z; position list, 14 Dec",
         note=''),
-    ("HIGH CHALLENGE", "Barcelona"): dict(berthed="2026-12-14T03:24", etc="2026-12-15T15:36", ets="2026-12-16T12:00", ets_est=True, source="Master, 15 Dec 20:44Z and 20:38Z; master's in-port report, 15 Dec 15:32Z; agent Alfaship and master's SOF, 15 Dec 15:05Z and 14:57Z; master, 15 Dec 11:08Z; master's SOF update, 15 Dec 07:34Z and 14 Dec 11:33Z; agent Alfaship, 15 Dec 08:10Z; agent Alfaship (Barcelona), 14 Dec 11:22Z",
+    ("HIGH CHALLENGE", "Barcelona"): dict(berthed="2026-12-14T03:24", etc="2026-12-15T15:36", ets="2026-12-16T16:00", ets_est=True, source="Master, 15 Dec 20:44Z and 20:38Z; master's in-port report, 15 Dec 15:32Z; agent Alfaship and master's SOF, 15 Dec 15:05Z and 14:57Z; master, 15 Dec 11:08Z; master's SOF update, 15 Dec 07:34Z and 14 Dec 11:33Z; agent Alfaship, 15 Dec 08:10Z; agent Alfaship (Barcelona), 14 Dec 11:22Z",
         note=''),
 }
 INTERNAL_FILE = "novum-fleet-tracker-internal.html"   # gitignored: holds commercial cargo data
