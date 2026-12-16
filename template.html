@@ -1418,7 +1418,7 @@ function renderVoyages(v) {
     if (gi === 0 && v.origin) items.push({ code: "S", cls: "start", name: v.origin.name, tm: `${fDT(T(v.origin.dep))}`, note: v.origin.est === false ? "Departed" : `Departed; time estimated at ${DATA.speed_kn} kn`, est: v.origin.est !== false, t: T(v.origin.dep) });
     if (prevStop) items.push({ code: actCode(prevStop.act), name: prevStop.name, tm: `ETS ${fDT(T(prevStop.dep))}`, note: "End of previous voyage", t: T(prevStop.dep) });
     stops.forEach(s => items.push({ code: actCode(s.act), name: s.name, act: s.act, tm: `${s.arr ? fDT(T(s.arr)) : "Alongside"}${s.etb ? " | ETB " + fDT(T(s.etb)) + (s.agent && (s.agent.berthed) ? " (all fast)" : "") : ""}${s.dep && s.dep !== s.arr ? " | " + fDT(T(s.dep)) : ""}`,
-      note: [s.note, s.agent ? `${s.agent.source}: ${s.agent.note}${s.agent.shifted ? `; ETS and later calls moved ${s.agent.shifted} h later (est.)` : ""}` : "", s.shifted && !s.agent ? `Moved ${s.shifted} h later after an agent's ETB (est.)` : ""].filter(Boolean).join(" · "), tbc: s.tbc, est: s.est_arr || s.est_dep, t: T(s.arr || s.dep), t1: T(s.dep) }));
+      note: [s.note, s.agent && s.agent.note ? s.agent.note : "", s.agent && s.agent.shifted ? `ETS and later calls moved ${s.agent.shifted} h later (est.)` : "", s.shifted && !s.agent ? `Moved ${s.shifted} h later after an agent's ETB (est.)` : ""].filter(Boolean).join(" · "), tbc: s.tbc, est: s.est_arr || s.est_dep, t: T(s.arr || s.dep), t1: T(s.dep) }));
     if (gi === 0 && v.fix && v.segsEff) {
       items.push({ code: "A", name: v.fix.src === "AIS" ? "Last AIS position" : v.fix.src === "Signal" ? "Signal AIS position" : v.fix.src === "Noon" ? "Noon report position" : "Reported position", tm: fDT(new Date(v.fix.t)),
         note: `${v.fix.lat.toFixed(2)}°, ${v.fix.lon.toFixed(2)}°${v.fix.sog != null ? " · " + (+v.fix.sog).toFixed(1) + " kn" : ""}${v.fix.src === "Manual" ? " · typed in" : v.fix.src === "Noon" ? ` · ${esc(v.fix.rec.where || "")}${v.fix.rec.cond ? ", " + esc(v.fix.rec.cond) : ""}` : v.fix.src === "Signal" ? ` · ${v.fix.rec.move}, ${v.fix.rec.state} · daily average` : " · ship now out of AIS range"}`, t: new Date(v.fix.t) });
@@ -1458,7 +1458,7 @@ function renderVoyages(v) {
   const extra = (v.cargo || []).filter(c => !usedCargo.has(c));
   if (extra.length) html += `<div class="sect">Cargo${OPS_DATE ? " · ops update " + OPS_DATE : ""}</div>` + extra.map(c => `<div class="voy">${cargoBlock(c)}</div>`).join("");
   if (v.window) html += `<div class="voy"><div class="remark"><b>${esc(v.window.label)}:</b> ${fD(T(v.window.start))} – ${fD(T(v.window.end))}</div></div>`;
-  html += `<div class="sect">Remarks as reported</div><div class="voy"><div class="remark">${esc(v.remarks)}</div></div>`;
+  if (!(v.stops || []).length && v.remarks) html += `<div class="sect">Remarks as reported</div><div class="voy"><div class="remark">${esc(v.remarks)}</div></div>`;
   body.innerHTML = html;
 }
 
