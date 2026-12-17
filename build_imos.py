@@ -188,10 +188,10 @@ POSLIST = {
     "ASOPOS": [
         dict(port="Guayanilla", arr="2026-12-05T18:00", dep="2026-12-08T08:00", act="Discharge",
              voy="26DPP141", tbc=False, note='Discharged full cargo; sailed 08 Dec AM'),
-        dict(port="NYH", arr="2026-12-13T18:36", etb="2026-12-16T06:00", dep="2026-12-18T10:00", act="Load", voy="26DPP165", tbc=True,
-             note='Arrived Ambrose 13 Dec 18:36, NOR tendered; at outer anchorage. 16 Dec pilotage cancelled: terminal awaits final orders before confirming berthing (shown 17 Dec AM, TBC); after loading shifts to Stapleton anchorage; ETS 18 Dec 10:00 (TBC)'),
-        dict(port="Guayanilla", arr="2026-12-23T16:00", dep=None, act="Discharge", voy="26DPP165", tbc=True,
-             note='Discharge; ETA 23 Dec PM (ETS not given)'),
+        dict(port="NYH", arr="2026-12-13T18:36", etb="2026-12-16T06:00", dep="2026-12-20T12:00", act="Load", voy="26DPP165", tbc=True,
+             note='Arrived Ambrose 13 Dec 18:36, NOR tendered; at outer anchorage awaiting berth (terminal awaiting final orders; shown 17 Dec AM, TBC); after loading shifts to Stapleton anchorage; ETS New York 20 Dec noon (Novum)'),
+        dict(port="Guayanilla", arr=None, dep=None, act="Discharge", voy="26DPP165", tbc=True,
+             note='Discharge; arrival worked out at 12 kn from the 20 Dec New York sailing (list had 23 Dec PM, before the ETS change)'),
         dict(port="SanJuan", arr="2026-12-26T08:00", dep="2026-12-26T12:00", act="Discharge", voy="26DPP165", tbc=True,
              note='Discharge; ETA 26 Dec AM; open San Juan 26 Dec (TBC)')],
     "VALLE BIANCA": [
@@ -266,7 +266,7 @@ POSLIST = {
 }
 POSLIST_OPEN = {}   # where emails since the list change the open position / date (list text otherwise)
 POSLIST_STATUS = {   # where the list's remarks (and agents' updates) say more than the times do
-    "ASOPOS": 'At anchor, Ambrose outer anchorage, New York (since 13 Dec); 16 Dec pilotage cancelled, terminal awaiting final orders; berthing TBC (shown 17 Dec AM, est.)',
+    "ASOPOS": 'At anchor, Ambrose outer anchorage, New York (since 13 Dec), awaiting berth; berthing TBC; ETS New York 20 Dec noon',
     "VALLE BIANCA": 'At sea, San Juan to St. Eustatius (sailed 16 Dec 14:00); ETA 17 Dec 08:00; loads there, then Balboa for orders',
     "VALVERDE": 'At sea, North Pacific, 13.1 kn; ETA Dongying 28 Dec 09:00 (master, wsnp); berthing TBC',
     "XANTHOS": 'Sailed Itacoatiara 16 Dec 23:24, downriver; ETA Macapá 18 Dec 17:00; Barra Norte tidal window 19 Dec AM; ETA Guayanilla 27 Dec (TBC)',
