@@ -188,12 +188,12 @@ POSLIST = {
     "ASOPOS": [
         dict(port="Guayanilla", arr="2026-12-05T18:00", dep="2026-12-08T08:00", act="Discharge",
              voy="26DPP141", tbc=False, note='Discharged full cargo; sailed 08 Dec AM'),
-        dict(port="NYH", arr="2026-12-13T18:36", etb="2026-12-16T06:00", dep="2026-12-20T12:00", act="Load", voy="26DPP165", tbc=True,
-             note='Arrived Ambrose 13 Dec 18:36, NOR tendered; at outer anchorage awaiting berth (terminal awaiting final orders; shown 17 Dec AM, TBC); after loading shifts to Stapleton anchorage; ETS New York 20 Dec noon (Novum)'),
+        dict(port="NYH", arr="2026-12-13T18:36", etb="2026-12-18T12:00", dep="2026-12-20T12:00", act="Load", voy="26DPP165", tbc=True,
+             note='At Ambrose anchorage since 13 Dec 18:36, NOR tendered, awaiting berth. ETB TBC, taken as about 2 days before the 20 Dec noon ETS. Then shifts to Stapleton anchorage; ETS New York 20 Dec noon.'),
         dict(port="Guayanilla", arr=None, dep=None, act="Discharge", voy="26DPP165", tbc=True,
-             note='Discharge; arrival worked out at 12 kn from the 20 Dec New York sailing (list had 23 Dec PM, before the ETS change)'),
-        dict(port="SanJuan", arr="2026-12-26T08:00", dep="2026-12-26T12:00", act="Discharge", voy="26DPP165", tbc=True,
-             note='Discharge; ETA 26 Dec AM; open San Juan 26 Dec (TBC)')],
+             note='Discharge. Arrival worked out at 12 kn from the 20 Dec New York sailing; about 2 days in port assumed (TBC).'),
+        dict(port="SanJuan", arr=None, dep=None, act="Discharge", voy="26DPP165", tbc=True,
+             note='Discharge. Arrival worked out from the Guayanilla sailing; about 2 days in port assumed. Open San Juan (TBC).')],
     "VALLE BIANCA": [
         dict(port="BarraNorte", arr="2026-12-05T04:32", dep="2026-12-05T10:32", act="Transit", voy="26DPP132", tbc=False,
              note='Amazon bar outbound 05 Dec'),
@@ -318,12 +318,17 @@ AGENT_UPDATES = {
         note=''),
     ("MONARCA 1", "Georgetown"): dict(berthed="2026-12-11T17:36", etc="2026-12-12T04:18", ets="2026-12-12T17:12", source="Master's departure report, 13 Dec 00:21Z",
         note=''),
-    ("ASOPOS", "NYH"): dict(etb="2026-12-17T08:00", source="Agent Moran, 15 Dec 21:44Z; agent Moran, 14 Dec 22:20Z, 14:08Z and 12 Dec 21:16Z; position list, 14 Dec",
+    ("ASOPOS", "NYH"): dict(source="Agent Moran, 15 Dec 21:44Z; agent Moran, 14 Dec 22:20Z, 14:08Z and 12 Dec 21:16Z; position list, 14 Dec",
         note=''),
     ("HIGH CHALLENGE", "Barcelona"): dict(berthed="2026-12-14T03:24", etc="2026-12-15T15:36", ets="2026-12-16T16:48", source="Master, 15 Dec 20:44Z and 20:38Z; master's in-port report, 15 Dec 15:32Z; agent Alfaship and master's SOF, 15 Dec 15:05Z and 14:57Z; master, 15 Dec 11:08Z; master's SOF update, 15 Dec 07:34Z and 14 Dec 11:33Z; agent Alfaship, 15 Dec 08:10Z; agent Alfaship (Barcelona), 14 Dec 11:22Z",
         note=''),
 }
 INTERNAL_FILE = "novum-fleet-tracker-internal.html"   # gitignored: holds commercial cargo data
+
+
+def default_stay(s):
+    """Hours in port when the ETB/ETS is TBC and there is no reliable information: about 2 days (Amit, 17 Dec)."""
+    return 2 if s.get("act") == "Transit" else 48
 
 
 def vessel_key(name):   # "MONARCA I" and "Monarca 1" are the same ship
@@ -673,6 +678,9 @@ def build():
                     c["dep"], c["est_dep"] = B.iso(B.t(c["arr"]) + dt.timedelta(hours=stay)), True
                 if c["dep"] and B.t(c["dep"]) < B.t(c["arr"]) + dt.timedelta(hours=2):   # keep 2 h in port
                     c["dep"], c["est_dep"] = B.iso(B.t(c["arr"]) + dt.timedelta(hours=2)), True
+            nxt = stops[i + 2] if i + 2 < len(stops) else None
+            if c["dep"] is None and c["arr"] and not (nxt and nxt["arr"]):   # no ETS and none to work back from
+                c["dep"], c["est_dep"] = B.iso(B.t(c.get("etb") or c["arr"]) + dt.timedelta(hours=default_stay(c))), True
             legs.append(dict(path=p, nm=round(d)))
         origin = None
         if sched["origin"] and stops and sched["origin"] != stops[0]["port"]:
