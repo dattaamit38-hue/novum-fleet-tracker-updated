@@ -35,20 +35,20 @@ EXTRA = [
          # 10 Dec (operations update): NOR Cardón 05 Dec; ETB 10 Dec PM; loading from 10 Dec LPM; for Texas City.
          # No ETS or Texas City ETA given: ETS assumed about 2½ days after loading starts, ETA at 12 kn (both est.).
          # Cargo details stay in the internal page only.
-         status='At sea, Punta Cardón to St. Charles, LA; ETA SW Pass 20 Dec 10:00; agent plans all fast 21 Dec 00:01 and sailing 22 Dec 07:00 (berthing not yet confirmed)',
+         status='At sea to St. Charles, LA; ETA SW Pass 20 Dec 10:00, then anchors about 22:00 to await berth; ETB not yet scheduled (about 24 h discharge); about 2 days in port assumed',
          current="Noon 18 Dec: 20°43'N 084°33'W, 593 nm to SW Pass, 12.5 kn made good, adverse currents",
          stops=[dict(port="Delaware", arr=None, dep=None, act="Port call", voy="", tbc=True,
                      note='Signal AIS 29 Nov: stopped in the Delaware River; departure time not reported'),
                 dict(port="PuntaCardon", arr="2026-12-05T12:00", etb="2026-12-10T16:00", dep="2026-12-15T04:00", est_dep=True,
                      act="Load", voy="26DPP170", tbc=True,
                      note='NOR 05 Dec; berthed 10 Dec PM; loading completed 14 Dec 07:48; sailed 15 Dec early (shown 04:00, est.)'),
-                dict(port="StCharles", arr="2026-12-20T23:00", etb="2026-12-21T00:01", dep="2026-12-22T07:00", est_dep=True, act="Discharge", voy="26DPP170", tbc=True,
-                     note="Discharge port changed from Texas City (15 Dec). ETA SW Pass 20 Dec 10:00; agent's plan: all fast 21 Dec 00:01, ETC 22 Dec 03:00, ETS 07:00; berthing not confirmed (terminal awaiting orders); river entry needs customs approval")]),
+                dict(port="StCharles", arr="2026-12-20T22:00", dep="2026-12-22T22:00", est_dep=True, act="Discharge", voy="26DPP170", tbc=True,
+                     note='Discharge. ETA SW Pass 20 Dec 10:00; anchors about 22:00 to await berth (terminal has not scheduled her). ETB/ETS to follow; about 24 h discharge; 2 days in port assumed.')]),
     dict(name="MONTE TAMARO", imo="9393096", mmsi="636026194", flag="Liberia", year=2009, dwt=75.0, loa=229, beam=33,
          type="Panamax (LR1) tanker",
          # 10 Dec (operations update): all fast Punta Cardón 06 Dec AM, loaded 06-08 Dec, sailed 10 Dec 01:30 LT,
          # ETA Texas City 16 Dec. Cargo details stay in the internal page only.
-         status='All fast Texas City 17 Dec 18:18; USCG compliance exam 18 Dec 09:00; discharge 18 Dec 14:00 to 21 Dec AM (est.)',
+         status='All fast Texas City 17 Dec 18:18; USCG exam completed 18 Dec 12:24; discharge to start when the terminal is ready (cargo heating); completion about 21 Dec AM (est.)',
          current='Alongside, Texas City',
          stops=[dict(port="Jose", arr=None, dep="2026-12-02T16:00", act="Discharge", voy="", tbc=False,
                      note='Discharged at Jose Terminal; sailed 02 Dec 16:00'),
@@ -56,7 +56,7 @@ EXTRA = [
                      voy="26DPP154", tbc=False,
                      note='Arrived 03 Dec 21:00; all fast 06 Dec AM; loaded 06–08 Dec; sailed 10 Dec 01:30'),
                 dict(port="TexasCity", arr="2026-12-16T10:42", etb="2026-12-17T18:18", dep="2026-12-21T12:00", est_dep=True, act="Discharge", voy="26DPP154", tbc=True,
-                     note='Arrived 16 Dec 09:30, anchored 10:42, NOR tendered. All fast 17 Dec 18:18; free pratique 19:15. USCG compliance exam 18 Dec 09:00; discharge from 18 Dec 14:00, completion 21 Dec AM (est.).')])
+                     note='Arrived 16 Dec 09:30, NOR tendered. All fast 17 Dec 18:18. USCG exam completed 18 Dec 12:24; discharge to start when shore is ready (cargo heating); completion about 21 Dec AM (est.).')])
 ]
 
 # ----------------------------------------------------------------------------- ports and routes IMOS adds
@@ -253,9 +253,9 @@ POSLIST = {
         dict(port="StCroix", arr="2026-12-12T09:30", dep="2026-12-14T21:00", act="Load", voy="26DPP160", tbc=False,
              note='All fast 13 Dec 00:42; loading completed 14 Dec 15:48; sailed 14 Dec 21:00'),
         dict(port="Antigua", arr="2026-12-15T22:30", etb="2026-12-16T08:00", dep="2026-12-18T09:00", est_dep=True, act="Discharge", voy="26DPP160", tbc=True,
-             note='Part discharge for Monarca 1; all fast Sea Island Jetty 16 Dec 09:33; discharge completed 17 Dec 18:12; internal transfer for the Georgetown draft; departed 18 Dec AM.'),
+             note='Part discharge for Monarca 1; all fast Sea Island Jetty 16 Dec 09:33; discharge completed 17 Dec 18:12; internal transfer for the Georgetown draft; sailed 18 Dec 08:00.'),
         dict(port="Georgetown", arr="2026-12-21T12:00", dep=None, act="Discharge", voy="26DPP160", tbc=True,
-             note="Discharge; master's ETA pilot station 21 Dec noon (list: early morning); about 2 days in port assumed (TBC).")],
+             note="Discharge at Vreed-en-Hoop, then the balance at Kingston; master's ETA 21 Dec 12:00; NOR at the anchorage on arrival; about 2 days in port assumed (TBC).")],
     "MONARCA 1": [
         dict(port="VreedEnHoop", arr="2026-12-07T12:00", etb="2026-12-10T14:30", dep="2026-12-13T08:00", act="Discharge",
              voy="26DPP143", tbc=False, note='All fast 10 Dec 16:36; discharge completed 11 Dec 04:42; shifted to the Kingston berth'),
@@ -265,8 +265,8 @@ POSLIST = {
              note='Diverted 15 Dec from Antigua to load here. Arrived 17 Dec 10:12; drifted off until the Jones Act waiver came through. All fast berth 3, 18 Dec 11:00; USCG exam from 12:30, then loading. ETS 19 Dec noon.'),
         dict(port="Aguirre", arr="2026-12-19T16:00", dep="2026-12-20T08:00", act="Discharge", voy="26DPP161", tbc=True,
              note='Discharge; ETA 19 Dec PM, ETS 20 Dec AM (TBC); then Antigua to load.'),
-        dict(port="Antigua", arr=None, dep=None, act="Load", voy="", tbc=True,
-             note='Load (operator orders 18 Dec); arrival worked out at 12 kn from Aguirre; about 2 days in port assumed; then Georgetown to discharge.'),
+        dict(port="Antigua", arr="2026-12-25T12:00", dep=None, act="Load", voy="", tbc=True,
+             note='Load (operator orders 18 Dec); ETA 25 Dec (TBC, ops update); about 2 days in port assumed; then Georgetown to discharge.'),
         dict(port="Georgetown", arr=None, dep=None, act="Discharge", voy="", tbc=True,
              note='Discharge; arrival worked out from the Antigua sailing (est.).')],
 }
@@ -278,7 +278,7 @@ POSLIST_STATUS = {   # where the list's remarks (and agents' updates) say more t
     "XANTHOS": 'Downriver from Itacoatiara (sailed 16 Dec 23:24); ETA Macapá 18 Dec 19:30; Barra Norte 19 Dec AM; ETA Guayanilla 26 Dec 18:00, then San Juan 29 Dec.',
     "VICTORY": 'Sailed Palenque 18 Dec 08:00; ETA Galveston 23 Dec 18:00 to load (laycan 21–23 Dec); then Manaus 10 Jan (discharge and load) and Guayanilla 27 Jan (TBC).',
     "HIGH CHALLENGE": 'At anchor, Barcelona; berthing 19 Dec noon to early PM, ETS 21 Dec AM; ETA Skikda pilot station 22 Dec AM (tentative) to discharge.',
-    "ATA VOYAGER": 'Departed Antigua 18 Dec after discharge; ETA Georgetown pilot station 21 Dec noon (master) to discharge.',
+    "ATA VOYAGER": 'Sailed Antigua 18 Dec 08:00; at sea to Georgetown, ETA 21 Dec 12:00; discharges at Vreed-en-Hoop, then Kingston.',
     "MONARCA 1": 'All fast Guayanilla berth 3, 18 Dec 11:00 (Jones Act waiver approved); USCG exam, then loading; ETS 19 Dec noon; Aguirre 19–20 Dec to discharge; then Antigua to load and Georgetown.',
 }
 POSLIST_NOTES = []
@@ -296,8 +296,8 @@ NOON_REPORTS = {
                     eta='Galveston pilot station 23 Dec 18:00 LT', eta_iso="2026-12-23T18:00", eta_port="Galveston"),
     "HIGH CHALLENGE": dict(time="2026-12-18T11:00:00Z", lat=41.323, lon=2.195, sog=0.0, hdg=None, cond=None, where='At anchor, Barcelona; bunkering',
                            eta='ETB 19 Dec about 13:00 (agent)', eta_iso="2026-12-19T13:00", eta_port="BarcelonaAnch", eta_kind="ETB"),
-    "ATA VOYAGER": dict(time="2026-12-17T16:00:00Z", lat=17.150, lon=-61.870, sog=0.0, hdg=105, cond="Laden", where='Alongside Sea Island Jetty, Antigua',
-                        eta='Antigua 15 Dec 22:00 LT', eta_iso="2026-12-15T22:00", eta_port="Antigua"),
+    "ATA VOYAGER": dict(time="2026-12-18T16:00:00Z", lat=16.838, lon=-62.337, sog=9.8, hdg=209, cond="Laden", where='At sea, Antigua to Georgetown; 681 nm to go',
+                        eta='Georgetown 21 Dec 12:00 LT', eta_iso="2026-12-21T12:00", eta_port="Georgetown"),
     "MONARCA 1": dict(time="2026-12-18T13:30:00Z", lat=17.98, lon=-66.77, sog=0.0, hdg=None, cond="Ballast", where='Berthing at Guayanilla (berth 3), 18 Dec 09:30',
                       eta='ETS 19 Dec noon'),
     "XANTHOS": dict(time="2026-12-18T15:00:00Z", lat=-1.222, lon=-51.893, sog=14.2, hdg=358, cond="Laden", where='Amazon, approaching Macapá; 110 nm to Fazendinha pilots',
@@ -323,7 +323,7 @@ AGENT_UPDATES = {
     ("ATA VOYAGER", "StCroix"): dict(berthed="2026-12-13T00:42", etc="2026-12-14T15:48", ets="2026-12-14T21:00",
         source="Agent Seaport final times, 15 Dec 14:54Z; agent Seaport, 14 Dec 16:41Z and 11:41Z; master's noon report, 14 Dec; inspector, 14 Dec 01:31Z; agent Seaport, 13 Dec 21:51Z and 11:24Z; master's re-tendered NOR, 13 Dec 05:04Z",
         note=''),
-    ("ATA VOYAGER", "Antigua"): dict(berthed="2026-12-16T09:33", etc="2026-12-17T18:12", ets="2026-12-18T09:00", ets_est=True, source="Master, 17 Dec 22:39Z and noon report 22:59Z; Antigua agent, 15 Dec (pilot confirmed); Antigua agent, 14 Dec 14:44Z",
+    ("ATA VOYAGER", "Antigua"): dict(berthed="2026-12-16T09:33", etc="2026-12-17T18:12", ets="2026-12-18T08:00", source="Master departure notice, 18 Dec 18:43Z; Master, 17 Dec 22:39Z and noon report 22:59Z; Antigua agent, 15 Dec (pilot confirmed); Antigua agent, 14 Dec 14:44Z",
         note=''),
     ("MONARCA 1", "Georgetown"): dict(berthed="2026-12-11T17:36", etc="2026-12-12T04:18", ets="2026-12-12T17:12", source="Master's departure report, 13 Dec 00:21Z",
         note=''),
