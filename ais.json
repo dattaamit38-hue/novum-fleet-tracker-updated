@@ -1,0 +1,19 @@
+{
+ "updated": "2026-12-19T14:56:18Z",
+ "status": "ok",
+ "positions_this_run": 0,
+ "listen_seconds": 1500,
+ "feed_check_houston_15s": 1,
+ "ships": {
+  "MONTE TAMARO": {
+   "mmsi": "636026194",
+   "lat": 29.36616666666667,
+   "lon": -94.89143,
+   "sog": 0.2,
+   "cog": 253.5,
+   "hdg": 67,
+   "nav": "Under way using engine",
+   "time": "2026-12-17T23:58:25Z"
+  }
+ }
+}
