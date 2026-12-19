@@ -36,7 +36,7 @@ EXTRA = [
          # No ETS or Texas City ETA given: ETS assumed about 2½ days after loading starts, ETA at 12 kn (both est.).
          # Cargo details stay in the internal page only.
          status='At sea to St. Charles, LA; ETA SW Pass 20 Dec 10:00, then anchors about 22:00 to await berth; ETB not yet scheduled (about 24 h discharge); about 2 days in port assumed',
-         current="Noon 18 Dec: 20°43'N 084°33'W, 593 nm to SW Pass, 12.5 kn made good, adverse currents",
+         current="Noon 19 Dec: 24°54'N 088°10'W, 271 nm to SW Pass, 12.9 kn made good, adverse weather",
          stops=[dict(port="Delaware", arr=None, dep=None, act="Port call", voy="", tbc=True,
                      note='Signal AIS 29 Nov: stopped in the Delaware River; departure time not reported'),
                 dict(port="PuntaCardon", arr="2026-12-05T12:00", etb="2026-12-10T16:00", dep="2026-12-15T04:00", est_dep=True,
@@ -257,15 +257,15 @@ POSLIST = {
              note='All fast 13 Dec 00:42; loading completed 14 Dec 15:48; sailed 14 Dec 21:00'),
         dict(port="Antigua", arr="2026-12-15T22:30", etb="2026-12-16T08:00", dep="2026-12-18T09:00", est_dep=True, act="Discharge", voy="26DPP160", tbc=True,
              note='Part discharge for Monarca 1; all fast Sea Island Jetty 16 Dec 09:33; discharge completed 17 Dec 18:12; internal transfer for the Georgetown draft; sailed 18 Dec 08:00.'),
-        dict(port="Georgetown", arr="2026-12-21T18:00", dep=None, act="Discharge", voy="26DPP160", tbc=True,
-             note="Discharge at Vreed-en-Hoop, then the balance at Kingston; master's ETA pilot station 21 Dec 18:00; about 2 days in port assumed (TBC).")],
+        dict(port="Georgetown", arr="2026-12-22T08:00", dep=None, act="Discharge", voy="26DPP160", tbc=True,
+             note="Discharge at Vreed-en-Hoop, then the balance at Kingston; master's ETA 22 Dec 08:00 (reduced speed); about 2 days in port assumed (TBC).")],
     "MONARCA 1": [
         dict(port="VreedEnHoop", arr="2026-12-07T12:00", etb="2026-12-10T14:30", dep="2026-12-13T08:00", act="Discharge",
              voy="26DPP143", tbc=False, note='All fast 10 Dec 16:36; discharge completed 11 Dec 04:42; shifted to the Kingston berth'),
         dict(port="Georgetown", arr="2026-12-11T18:00", dep="2026-12-12T17:00", act="Discharge", voy="26DPP143", tbc=False,
              note='Discharge completed 12 Dec 04:18; sailed 12 Dec 18:45'),
         dict(port="Guayanilla", arr="2026-12-17T10:12", etb="2026-12-18T09:30", dep="2026-12-19T12:00", act="Load", voy="26DPP161", tbc=True,
-             note='Diverted 15 Dec from Antigua to load here. All fast berth 3, 18 Dec 11:00. Did not pass the USCG compliance exam; hoses off 18 Dec 20:45. Expected to shift to the inner anchorage once USCG approves. Loading and ETS TBC.'),
+             note='Diverted 15 Dec from Antigua to load here. All fast berth 3, 18 Dec 11:00. Did not pass the USCG compliance exam; shifting 19 Dec evening to Guayanilla Bay anchorage, held there until USCG clears her. Loading and ETS TBC.'),
         dict(port="Aguirre", arr=None, dep=None, act="Discharge", voy="26DPP161", tbc=True,
              note='Discharge; arrival worked out from the Guayanilla sailing (TBC); sailing worked back from the 25 Dec Antigua ETA; then Antigua to load.'),
         dict(port="Antigua", arr="2026-12-25T12:00", dep=None, act="Load", voy="", tbc=True,
@@ -281,8 +281,8 @@ POSLIST_STATUS = {   # where the list's remarks (and agents' updates) say more t
     "XANTHOS": 'At anchor off Macapá since 18 Dec 21:18, waiting for the North Bar tide; departure 21 Dec AM; then Guayanilla (about 26 Dec PM, est.) and San Juan.',
     "VICTORY": 'At sea south of Jamaica to Galveston, ETA 23 Dec 18:00; ETS 26 Dec PM; Manaus 10–21 Jan (discharge, then load); Barra Norte outbound 23 Jan.',
     "HIGH CHALLENGE": 'All fast Barcelona pier 34B, 19 Dec 15:24, loading; ETS 21 Dec PM (est.); ETA Skikda pilot station 22 Dec 22:00 (tentative) to discharge.',
-    "ATA VOYAGER": 'Sailed Antigua 18 Dec 08:00; at sea to Georgetown, ETA pilot station 21 Dec 18:00; discharges at Vreed-en-Hoop, then Kingston.',
-    "MONARCA 1": 'Alongside Guayanilla berth 3 since 18 Dec 11:00; did not pass the USCG compliance exam; expected to shift to the inner anchorage once USCG approves while repairs are made. Loading and ETS TBC; then Aguirre, Antigua and Georgetown.',
+    "ATA VOYAGER": 'Sailed Antigua 18 Dec 08:00; at sea to Georgetown at reduced speed, ETA 22 Dec 08:00; discharges at Vreed-en-Hoop, then Kingston.',
+    "MONARCA 1": 'Did not pass the USCG compliance exam at Guayanilla berth 3; shifting 19 Dec evening to Guayanilla Bay anchorage, where she stays until USCG clears her. Loading and ETS TBC; then Aguirre, Antigua and Georgetown.',
 }
 POSLIST_NOTES = []
 
@@ -299,8 +299,8 @@ NOON_REPORTS = {
                     eta='Galveston 23 Dec 18:00 LT', eta_iso="2026-12-23T18:00", eta_port="Galveston"),
     "HIGH CHALLENGE": dict(time="2026-12-19T11:00:00Z", lat=41.323, lon=2.194, sog=0.0, hdg=None, cond="Ballast", where='In port, Barcelona; all fast pier 34B 19 Dec 15:24',
                            eta='Skikda pilot station 22 Dec 22:00 LT (tentative)', eta_iso="2026-12-22T22:00", eta_port="Skikda"),
-    "ATA VOYAGER": dict(time="2026-12-18T16:00:00Z", lat=16.838, lon=-62.337, sog=9.8, hdg=209, cond="Laden", where='At sea, Antigua to Georgetown; 681 nm to go',
-                        eta='Georgetown pilot station 21 Dec 18:00 LT', eta_iso="2026-12-21T18:00", eta_port="Georgetown"),
+    "ATA VOYAGER": dict(time="2026-12-19T16:00:00Z", lat=13.657, lon=-61.178, sog=7.5, hdg=131, cond="Laden", where='At sea, Caribbean, to Georgetown; 466 nm to go',
+                        eta='Georgetown 22 Dec 08:00 LT', eta_iso="2026-12-22T08:00", eta_port="Georgetown"),
     "MONARCA 1": dict(time="2026-12-18T13:30:00Z", lat=17.98, lon=-66.77, sog=0.0, hdg=None, cond="Ballast", where='Berthing at Guayanilla (berth 3), 18 Dec 09:30',
                       eta='ETS 19 Dec noon'),
     "XANTHOS": dict(time="2026-12-19T00:18:00Z", lat=-0.05, lon=-51.10, sog=0.0, hdg=None, cond="Laden", where='At anchor, Macapá anchorage 2, awaiting the North Bar tide',
