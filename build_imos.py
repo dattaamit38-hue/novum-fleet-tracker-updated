@@ -247,7 +247,7 @@ POSLIST = {
         dict(port="Barcelona", arr="2026-12-14T00:24", dep="2026-12-16T04:00", act="Discharge", voy="26DPP151", tbc=True,
              note='All fast pier 26A 14 Dec 03:24; discharge completed 15 Dec 15:36; bunkered; left the berth 16 Dec 16:48 for the anchorage'),
         dict(port="BarcelonaAnch", arr="2026-12-16T18:00", etb="2026-12-19T12:00", dep="2026-12-21T08:00", act="Load", voy="26DPP174", tbc=True,
-             note='Anchored 16 Dec 18:00 waiting for a free pier; NOR tendered 18 Dec 00:01. ETB 19 Dec about noon, pier 32G (agent); loading done about 20 Dec; ETS 21 Dec AM.'),
+             note='Anchored 16 Dec 18:00 waiting for a free pier; NOR tendered 18 Dec 00:01. ETB 19 Dec noon to early PM, pier 34G (agent); loading done about 20 Dec; ETS 21 Dec AM.'),
         dict(port="Skikda", arr="2026-12-22T08:00", dep=None, act="Discharge", voy="26DPP174", tbc=True,
              note="Discharge; master's ETA pilot station 22 Dec AM (tentative); berthing about 24 h. Redelivery to owners on dropping the outbound pilot, about 24 Dec.")],
     "ATA VOYAGER": [
@@ -265,7 +265,7 @@ POSLIST = {
         dict(port="Georgetown", arr="2026-12-11T18:00", dep="2026-12-12T17:00", act="Discharge", voy="26DPP143", tbc=False,
              note='Discharge completed 12 Dec 04:18; sailed 12 Dec 18:45'),
         dict(port="Guayanilla", arr="2026-12-17T10:12", etb="2026-12-18T09:30", dep="2026-12-19T12:00", act="Load", voy="26DPP161", tbc=True,
-             note='Diverted 15 Dec from Antigua to load here. All fast berth 3, 18 Dec 11:00 after the Jones Act waiver. Held by USCG pending items to be cleared; class surveyor attending. ETS TBC; 2 days alongside assumed.'),
+             note='Diverted 15 Dec from Antigua to load here. All fast berth 3, 18 Dec 11:00. Did not pass the USCG compliance exam (deficiencies); hose off 18 Dec 20:45; likely to shift to the inner bay. Loading and ETS TBC.'),
         dict(port="Aguirre", arr=None, dep=None, act="Discharge", voy="26DPP161", tbc=True,
              note='Discharge; arrival worked out from the Guayanilla sailing (TBC); sailing worked back from the 25 Dec Antigua ETA; then Antigua to load.'),
         dict(port="Antigua", arr="2026-12-25T12:00", dep=None, act="Load", voy="", tbc=True,
@@ -282,7 +282,7 @@ POSLIST_STATUS = {   # where the list's remarks (and agents' updates) say more t
     "VICTORY": 'At sea to Galveston (sailed Palenque 18 Dec 08:00), ETA 23 Dec 18:00; ETS 26 Dec PM; Manaus 10–21 Jan (discharge, then load); Barra Norte outbound 23 Jan.',
     "HIGH CHALLENGE": 'At anchor, Barcelona; ETB 19 Dec about noon (agent), ETS 21 Dec AM; ETA Skikda pilot station 22 Dec AM (tentative) to discharge.',
     "ATA VOYAGER": 'Sailed Antigua 18 Dec 08:00; at sea to Georgetown, ETA 21 Dec 12:00; discharges at Vreed-en-Hoop, then Kingston.',
-    "MONARCA 1": 'Alongside Guayanilla berth 3 since 18 Dec 11:00; held by USCG pending items to be cleared (class attending), so loading and ETS are TBC; then Aguirre, Antigua and Georgetown.',
+    "MONARCA 1": 'At Guayanilla berth 3; did not pass the USCG compliance exam (deficiencies being cleared, class attending); may shift to the inner bay. Loading and ETS TBC; then Aguirre, Antigua and Georgetown.',
 }
 POSLIST_NOTES = []
 
