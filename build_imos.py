@@ -48,15 +48,15 @@ EXTRA = [
          type="Panamax (LR1) tanker",
          # 10 Dec (operations update): all fast Punta Cardón 06 Dec AM, loaded 06-08 Dec, sailed 10 Dec 01:30 LT,
          # ETA Texas City 16 Dec. Cargo details stay in the internal page only.
-         status='Discharging at Texas City since 18 Dec 18:48 (all fast 17 Dec 18:18); ETC 20 Dec 04:00 (reconfirmed); sailing about 06:00; next orders not yet in emails',
+         status='Discharging at Texas City since 18 Dec 18:48 (all fast 17 Dec 18:18); ETC 20 Dec 08:00 (master); sailing about 10:00 (est.); next orders not yet in emails',
          current='Alongside, Texas City; discharging',
          stops=[dict(port="Jose", arr=None, dep="2026-12-02T16:00", act="Discharge", voy="", tbc=False,
                      note='Discharged at Jose Terminal; sailed 02 Dec 16:00'),
                 dict(port="PuntaCardon", arr="2026-12-03T21:00", etb="2026-12-06T08:00", dep="2026-12-10T01:30", act="Load",
                      voy="26DPP154", tbc=False,
                      note='Arrived 03 Dec 21:00; all fast 06 Dec AM; loaded 06–08 Dec; sailed 10 Dec 01:30'),
-                dict(port="TexasCity", arr="2026-12-16T10:42", etb="2026-12-17T18:18", dep="2026-12-20T06:00", est_dep=True, act="Discharge", voy="26DPP154", tbc=True,
-                     note='Arrived 16 Dec 09:30, NOR tendered. All fast 17 Dec 18:18; discharging since 18 Dec 18:48; ETC 20 Dec 04:00 (terminal reconfirmed); sailing about 06:00.')])
+                dict(port="TexasCity", arr="2026-12-16T10:42", etb="2026-12-17T18:18", dep="2026-12-20T10:00", est_dep=True, act="Discharge", voy="26DPP154", tbc=True,
+                     note='Arrived 16 Dec 09:30, NOR tendered. All fast 17 Dec 18:18; discharging since 18 Dec 18:48; ETC now 20 Dec 08:00 (master); sailing about 10:00 (est.).')])
 ]
 
 # ----------------------------------------------------------------------------- ports and routes IMOS adds
@@ -297,7 +297,7 @@ NOON_REPORTS = {
                      eta='Dongying 28 Dec 18:00 LT, wsnp; berthing TBC', eta_iso="2026-12-28T18:00", eta_port="Dongying"),
     "VICTORY": dict(time="2026-12-19T16:00:00Z", lat=17.258, lon=-76.388, sog=12.7, hdg=281, cond="Ballast", where='At sea, south of Jamaica, to Galveston; 1,265 nm to go',
                     eta='Galveston 23 Dec 18:00 LT', eta_iso="2026-12-23T18:00", eta_port="Galveston"),
-    "HIGH CHALLENGE": dict(time="2026-12-19T11:00:00Z", lat=41.323, lon=2.194, sog=0.0, hdg=None, cond="Ballast", where='In port, Barcelona; all fast pier 34B 19 Dec 15:24',
+    "HIGH CHALLENGE": dict(time="2026-12-20T11:00:00Z", lat=41.338, lon=2.166, sog=0.0, hdg=None, cond="Ballast", where='Alongside Barcelona, pier 34B; bunkering',
                            eta='Skikda pilot station 23 Dec 17:00 LT (tentative)', eta_iso="2026-12-23T17:00", eta_port="Skikda"),
     "ATA VOYAGER": dict(time="2026-12-19T16:00:00Z", lat=13.657, lon=-61.178, sog=7.5, hdg=131, cond="Laden", where='At sea, Caribbean, to Georgetown; 466 nm to go',
                         eta='Georgetown 22 Dec 08:00 LT', eta_iso="2026-12-22T08:00", eta_port="Georgetown"),
