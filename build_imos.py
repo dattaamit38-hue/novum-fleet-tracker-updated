@@ -36,7 +36,7 @@ EXTRA = [
          # No ETS or Texas City ETA given: ETS assumed about 2½ days after loading starts, ETA at 12 kn (both est.).
          # Cargo details stay in the internal page only.
          status='Arrived SW Pass 20 Dec 09:00, NOR tendered; inbound to anchor about 22:00 to await berth at St. Charles; ETB not yet scheduled (about 24 h discharge); about 2 days in port assumed',
-         current="Noon 20 Dec: Mississippi River above Pilottown, 13.0 kn made good; upriver to the anchorage",
+         current="Upriver, Mississippi; passed Magnolia anchorage 20 Dec 15:30, bound for the anchorage near St. Charles",
          stops=[dict(port="Delaware", arr=None, dep=None, act="Port call", voy="", tbc=True,
                      note='Signal AIS 29 Nov: stopped in the Delaware River; departure time not reported'),
                 dict(port="PuntaCardon", arr="2026-12-05T12:00", etb="2026-12-10T16:00", dep="2026-12-15T04:00", est_dep=True,
