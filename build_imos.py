@@ -768,7 +768,12 @@ def build():
     # Public version (fleet_map.html / index.html, published by GitHub Pages): no cargo data.
     qty = re.compile(r"(?:approx\.?\s*)?\b\d[\d,.]*\s*(?:MTS?|KT|KB|KBBLS?|BBLS?|M3|CBM|TONS?)\b(?:\s+(?:of\s+)?[A-Z]{2,6}\b)?", re.I)
     unqty = lambda x: re.sub(r"\s{2,}", " ", qty.sub("", x)) if isinstance(x, str) else x   # quantities stay off the public page
-    names = re.compile(r"\b(?:IMTT|Exolum|DECAL|Tradebe|Valero|Marathon|GTI|CORCO)\b\s*", re.I)   # terminal operators too
+    extra = []   # more names to hide, kept out of the public repo (gitignored data/redact_names.txt, one per line)
+    try:
+        extra = [re.escape(x.strip()) for x in (HERE / "data" / "redact_names.txt").read_text(encoding="utf-8").splitlines() if x.strip()]
+    except OSError:
+        pass
+    names = re.compile(r"\b(?:" + "|".join(["IMTT", "Exolum", "DECAL", "Tradebe", "Valero", "Marathon", "GTI", "CORCO"] + extra) + r")\b\s*", re.I)   # terminal operators too
     unqty_q = unqty
     unqty = lambda x: re.sub(r"\(\s*\)", "", names.sub("", unqty_q(x))).replace(" )", ")").strip() if isinstance(x, str) else x
     public = dict(data, ops=[], ops_source=None,
