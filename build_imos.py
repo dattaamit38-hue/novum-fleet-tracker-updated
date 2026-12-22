@@ -194,9 +194,7 @@ POSLIST = {
         dict(port="NYH", arr="2026-12-13T18:36", etb="2026-12-22T08:00", dep="2026-12-24T08:00", act="Load", voy="26DPP165", tbc=True,
              note='At Ambrose anchorage since 13 Dec 18:36, NOR tendered, awaiting berth 5C (terminal awaiting final orders). ETB 22 Dec AM at the earliest, ETS 24 Dec AM (TBC); then Stapleton anchorage.'),
         dict(port="Guayanilla", arr="2026-12-29T16:00", dep=None, act="Discharge", voy="26DPP165", tbc=True,
-             note='Part discharge; ETA 29 Dec PM (TBC); about 2 days in port assumed.'),
-        dict(port="SanJuan", arr="2027-01-01T08:00", dep="2027-01-03T08:00", act="Discharge", voy="26DPP165", tbc=True,
-             note='Discharge balance; ETA 1 Jan (TBC); open San Juan 3 Jan (TBC).')],
+             note='Discharge; ETA 29 Dec PM (TBC); about 2 days in port assumed. No San Juan call.')],
     "VALLE BIANCA": [
         dict(port="BarraNorte", arr="2026-12-05T04:32", dep="2026-12-05T10:32", act="Transit", voy="26DPP132", tbc=False,
              note='Amazon bar outbound 05 Dec'),
@@ -273,9 +271,9 @@ POSLIST = {
         dict(port="Georgetown", arr=None, dep=None, act="Discharge", voy="", tbc=True,
              note='Discharge; arrival worked out from the Antigua sailing (est.).')],
 }
-POSLIST_OPEN = {}   # where emails since the list change the open position / date (list text otherwise)
+POSLIST_OPEN = {"ASOPOS": ("Guayanilla, PR", "31 Dec (TBC)")}   # where emails since the list change the open position / date (list text otherwise)
 POSLIST_STATUS = {   # where the list's remarks (and agents' updates) say more than the times do
-    "ASOPOS": 'At anchor, Ambrose, New York, since 13 Dec awaiting berth; ETB 22 Dec AM earliest, ETS 24 Dec AM; Guayanilla 29 Dec PM, San Juan 1 Jan; open San Juan 3 Jan (all TBC).',
+    "ASOPOS": 'At anchor, Ambrose, New York, since 13 Dec awaiting berth; ETB 22 Dec AM earliest, ETS 24 Dec AM; Guayanilla 29 Dec PM; open Guayanilla about 31 Dec (all TBC).',
     "VALLE BIANCA": 'At sea to Cristóbal, ETA 24 Dec 09:00; canal transit booked 27 Dec; discharge Taboguilla (Balboa) from 27 Dec late PM, ETS 30 Dec PM (TBC).',
     "VALVERDE": "At sea, North Pacific; ETA Dongying 28 Dec 18:00 (wsnp); ETB 29–30 Dec, sailing 1–2 Jan; berthing depends on agreeing the terminal's line pressure test; bunkers Dalian 2–3 Jan (TBC).",
     "XANTHOS": 'At sea to Puerto Rico since 21 Dec 21:36; Guayanilla ETA 26 Dec 17:00, discharge to 28 Dec, then San Juan 29–31 Dec (TBC).',
