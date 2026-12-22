@@ -257,8 +257,8 @@ POSLIST = {
              note='All fast 13 Dec 00:42; loading completed 14 Dec 15:48; sailed 14 Dec 21:00'),
         dict(port="Antigua", arr="2026-12-15T22:30", etb="2026-12-16T08:00", dep="2026-12-18T09:00", est_dep=True, act="Discharge", voy="26DPP160", tbc=True,
              note='Part discharge for Monarca 1; all fast Sea Island Jetty 16 Dec 09:33; discharge completed 17 Dec 18:12; internal transfer for the Georgetown draft; sailed 18 Dec 08:00.'),
-        dict(port="Georgetown", arr="2026-12-22T08:00", etb="2026-12-22T13:30", dep=None, act="Discharge", voy="26DPP160", tbc=True,
-             note='Discharge at Vreed-en-Hoop, then the balance at Kingston; ETA 22 Dec 08:00; pilot boards 12:00, all fast about 13:30; about 2 days in port assumed (TBC).')],
+        dict(port="Georgetown", arr="2026-12-22T06:48", etb="2026-12-22T13:30", dep=None, act="Discharge", voy="26DPP160", tbc=True,
+             note='Discharge at Vreed-en-Hoop, then the balance at Kingston. NOR 22 Dec 06:48, anchored 07:18; pilot 12:00, all fast about 13:30; about 2 days in port assumed (TBC).')],
     "MONARCA 1": [
         dict(port="VreedEnHoop", arr="2026-12-07T12:00", etb="2026-12-10T14:30", dep="2026-12-13T08:00", act="Discharge",
              voy="26DPP143", tbc=False, note='All fast 10 Dec 16:36; discharge completed 11 Dec 04:42; shifted to the Kingston berth'),
@@ -281,7 +281,7 @@ POSLIST_STATUS = {   # where the list's remarks (and agents' updates) say more t
     "XANTHOS": 'At sea to Puerto Rico since 21 Dec 21:36; Guayanilla ETA 26 Dec 17:00, discharge to 28 Dec, then San Juan 29–31 Dec (TBC).',
     "VICTORY": 'At sea to Galveston, ETA 23 Dec 15:00 (agent); ETS 26 Dec early AM (berthing orders awaited); Manaus 10–21 Jan; Barra Norte window 22–25 Jan; Guayanilla 29 Jan PM (TBC).',
     "HIGH CHALLENGE": 'Loading at Barcelona pier 34B since 21 Dec 13:00; ETC 22 Dec 23:00, sailing early 23 Dec; ETA Skikda 24 Dec 11:00 (tentative; berthing there suspended for weather).',
-    "ATA VOYAGER": 'Arriving Georgetown 22 Dec 08:00; all fast Vreed-en-Hoop about 13:30; discharge there, then the balance at Kingston.',
+    "ATA VOYAGER": 'Arrived Georgetown 22 Dec 06:48 (NOR), at anchor; all fast Vreed-en-Hoop expected about 13:30; discharge there, then the balance at Kingston.',
     "MONARCA 1": 'At Guayanilla Bay anchorage since 19 Dec 17:48; repairs in progress, awaiting USCG re-inspection; loading and ETS TBC; then Aguirre and Antigua (TBC).',
 }
 POSLIST_NOTES = []
