@@ -753,23 +753,6 @@ def build():
                                          f"Report of {as_of:%d %b %Y %H:%M} for times the list doesn't give. Particulars, open "
                                          "positions, remarks and charter dates from the position list; Signal AIS track from "
                                          f"{sig_name}."))
-    # Voyage history: every noon-report position ever used, kept in track_history.json (public: positions only).
-    # COMMIT track_history.json with the build so the history survives.
-    hist_path = HERE / "track_history.json"
-    try:
-        hist = json.loads(hist_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        hist = {}
-    for k, n in NOON_REPORTS.items():
-        if n.get("lat") is None or n.get("lon") is None:
-            continue
-        lst = hist.setdefault(k.upper(), [])
-        if not any(p["t"] == n["time"] for p in lst):
-            lst.append(dict(t=n["time"], lat=round(n["lat"], 3), lon=round(n["lon"], 3), sog=n.get("sog"), src="Noon"))
-        lst.sort(key=lambda p: p["t"])
-    hist_path.write_text(json.dumps(hist, indent=0), encoding="utf-8")
-    for v in vessels:
-        v["hist"] = hist.get(v["name"].upper(), [])
     report_date = max(as_of.date(), dt.datetime.strptime(POSLIST_DATE, "%d %b %Y").date() if POSLIST else as_of.date())
     data = dict(report_date=report_date.isoformat(), speed_kn=B.SPEED_KN, source=SRC.name, notes=notes,
                 signal_file=sig_name, ops_source=ops_src, ops=ops,
