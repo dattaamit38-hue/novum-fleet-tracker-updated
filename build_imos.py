@@ -299,7 +299,7 @@ NOON_REPORTS = {
     "HIGH CHALLENGE": dict(time="2026-12-22T11:00:00Z", lat=41.338, lon=2.166, sog=0.0, hdg=None, cond="Ballast", where='Alongside Barcelona, pier 34B; bunkering',
                            eta='Skikda pilot station 24 Dec 11:00 LT (tentative)', eta_iso="2026-12-24T11:00", eta_port="Skikda"),
     "ATA VOYAGER": dict(time="2026-12-22T18:24:00Z", lat=6.81, lon=-58.17, sog=0.0, hdg=None, cond="Laden", where='Alongside Vreed-en-Hoop, Georgetown; discharging',
-                        eta='Alongside Vreed-en-Hoop; sailing 24 Dec 15:00', eta_iso="2026-12-22T08:00", eta_port="Georgetown"),
+                        eta='Sailing 24 Dec 15:00 (agent)'),
     "MONARCA 1": dict(time="2026-12-21T16:00:00Z", lat=17.995, lon=-66.777, sog=0.0, hdg=None, cond="Ballast", where='At anchor, Guayanilla Bay, held by USCG',
                       eta='Loading and ETS TBC'),
     "XANTHOS": dict(time="2026-12-22T15:00:00Z", lat=4.283, lon=-50.167, sog=13.3, hdg=322, cond="Laden", where='At sea off French Guiana, to Puerto Rico; 1,305 nm to go',
