@@ -302,7 +302,7 @@ NOON_REPORTS = {
                         eta='Sailing 24 Dec 15:00 (agent)'),
     "MONARCA 1": dict(time="2026-12-21T16:00:00Z", lat=17.995, lon=-66.777, sog=0.0, hdg=None, cond="Ballast", where='At anchor, Guayanilla Bay, held by USCG',
                       eta='Loading and ETS TBC'),
-    "XANTHOS": dict(time="2026-12-22T15:00:00Z", lat=4.283, lon=-50.167, sog=13.3, hdg=322, cond="Laden", where='At sea off French Guiana, to Puerto Rico; 1,305 nm to go',
+    "XANTHOS": dict(time="2026-12-23T15:00:00Z", lat=8.16, lon=-54.26, sog=13.0, hdg=311, cond="Laden", where='At sea off Suriname, to Puerto Rico; 993 nm to go',
                     eta='Guayanilla pilot station 26 Dec 17:00 LT, wsnp', eta_iso="2026-12-26T17:00", eta_port="Guayanilla"),
 }
 
