@@ -207,7 +207,7 @@ POSLIST = {
         dict(port="Cristobal", arr="2026-12-24T08:00", dep="2026-12-27T02:00", est_dep=True, act="Transit", voy="26DPP173", tbc=True,
              note='Southbound Panama Canal transit; ETA pilot 24 Dec 09:00; cargo resampled here. Transit booked to start 27 Dec 02:00, completing about 16:00.'),
         dict(port="Balboa", arr="2026-12-27T16:00", etb="2026-12-27T20:00", dep="2026-12-30T16:00", est_dep=True, act="Discharge", voy="26DPP173", tbc=True,
-             note='Discharge after the canal transit; ETA terminal 27 Dec 20:00 (master); discharge from 28 Dec EAM, ETC 30 Dec EAM; bunkers, ETS 30 Dec PM. Arrival draft to be confirmed within the berth limit.')],
+             note="Discharge after the canal transit; ETA terminal 27 Dec 20:00 (master), berth 1 South; draft within the berth limit. Discharge from 28 Dec EAM on Novum's green light; ETC 30 Dec EAM; bunkers, ETS 30 Dec PM.")],
     "VALVERDE": [
         dict(port="Dongying", arr="2026-12-28T18:00", etb="2026-12-29T16:00", dep="2027-01-02T08:00", est_dep=True, act="Discharge", voy="26DPP142", tbc=True,
              note='Discharge; ETA 28 Dec 18:00, wsnp. ETB 29–30 Dec, sailing 1–2 Jan (daylight pilotage, holiday 1–3 Jan). Berthing at risk: terminal requires an on-board cargo-line pressure test, not yet agreed by the vessel.'),
