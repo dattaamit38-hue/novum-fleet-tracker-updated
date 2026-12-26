@@ -296,7 +296,7 @@ NOON_REPORTS = {
                          eta="Transit 27 Dec 11:30–21:25"),
     "VALVERDE": dict(time="2026-12-26T09:47:00Z", lat=31.178, lon=129.862, sog=11.0, hdg=293, cond="Laden", where='At sea west of Kyushu, head seas easing from 27 Dec',
                      eta='Dongying 29 Dec 01:00 LT, wsnp; ETB 29 Dec (tentative)', eta_iso="2026-12-29T01:00", eta_port="Dongying"),
-    "VICTORY": dict(time="2026-12-25T18:00:00Z", lat=28.447, lon=-93.263, sog=12.6, hdg=129, cond="Laden", where='At sea, Gulf of Mexico, to the Amazon',
+    "VICTORY": dict(time="2026-12-26T18:00:00Z", lat=24.877, lon=-89.253, sog=13.0, hdg=132, cond="Laden", where='At sea, Gulf of Mexico, to the Amazon; 2,896 nm to go',
                     eta='Barra Norte pilot station 5 Jan 08:00 LT, wp', eta_iso="2027-01-05T08:00", eta_port="BarraNorte"),
     "HIGH CHALLENGE": dict(time="2026-12-26T11:00:00Z", lat=37.069, lon=6.890, sog=0.0, hdg=None, cond="Laden", where='Drifting off Skikda awaiting berth',
                            eta='ETB TBC (waiting for shared shore line); ETS 29 Dec 20:00 (master est.)'),
