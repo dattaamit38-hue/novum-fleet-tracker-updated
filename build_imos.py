@@ -241,8 +241,8 @@ POSLIST = {
         dict(port="DockSud", arr="2027-01-18T14:00", dep=None, act="Discharge", voy="26DPP183", tbc=True,
              note='Next voyage (26DPP183): ETA 18 Jan 14:00 via the Strait of Magellan (Magellan pilot 12 Jan, Recalada pilot 17 Jan), wsnp (TBC); about 2 days in port assumed.')],
     "VALVERDE": [
-        dict(port="Dongying", arr="2026-12-29T08:00", etb="2026-12-29T16:00", dep="2027-01-02T08:00", est_dep=True, act="Discharge", voy="26DPP142", tbc=True,
-             note='Discharge; NOR 29 Dec 08:00, pilot 08:00. ETB 29–30 Dec (agent); gales forecast 31 Dec, 1 Jan PM best window if delayed. Sailing 1–2 Jan (daylight pilotage, holiday 1–3 Jan); then Dalian bunkers.'),
+        dict(port="Dongying", arr="2026-12-29T08:00", etb="2026-12-29T10:24", dep="2027-01-02T08:00", est_dep=True, act="Discharge", voy="26DPP142", tbc=True,
+             note='Discharge; arrived 29 Dec 08:00, all fast 10:24 (NOR retendered). Gales forecast 31 Dec. Sailing 1–2 Jan (daylight pilotage, holiday 1–3 Jan); then Dalian bunkers.'),
         dict(port="Dalian", arr=None, dep="2027-01-03T16:00", est_dep=True, act="Bunkers", voy="26DPP142", tbc=True,
              note='Bunkers after Dongying; ETA 2–3 Jan; open Dalian 3 Jan (TBC).')],
     "XANTHOS": [
@@ -312,7 +312,7 @@ POSLIST_OPEN = {"ASOPOS": ("Puerto La Cruz, VE", "about 9 Jan (TBC)"), "ATA VOYA
 POSLIST_STATUS = {   # where the list's remarks (and agents' updates) say more than the times do
     "ASOPOS": 'Sailed New York 28 Dec 10:30 after a weather delay; ETA Guayanilla 2 Jan 18:00 (wp); next voyage: load Puerto La Cruz (26DPP177), ETA 7 Jan PM, then New Orleans (TBC).',
     "VALLE BIANCA": 'Discharging at Balboa berth 1 South since 28 Dec 06:12, with shore-requested stops; ETS 30 Dec PM after bunkers (agent); next voyage: Dock Sud (26DPP183) via Magellan, ETA 18 Jan (TBC).',
-    "VALVERDE": 'Arrived Dongying 29 Dec 08:00 (NOR), pilot boarding 08:00; ETB 29–30 Dec (agent); gales forecast 31 Dec; sailing 1–2 Jan; bunkers Dalian about 2 Jan (TBC).',
+    "VALVERDE": 'All fast at Dongying 29 Dec 10:24 to discharge (arrived 08:00); gales forecast 31 Dec; sailing 1–2 Jan; bunkers Dalian about 2 Jan (TBC).',
     "XANTHOS": 'Sailed Guayanilla 28 Dec 14:00 after discharge; ETA San Juan pilot station 29 Dec 06:00, berthing not before 14:00 (weather, pilots); ETS about 31 Dec (TBC); next voyage: load El Palito (26DPP179), ETA 2 Jan PM.',
     "VICTORY": 'At sea in the Caribbean, laden; Fazendinha pilot station 5 Jan 08:00; Manaus 8 Jan PM (agent), discharge from 10 Jan, ETS 21 Jan; Barra Norte outbound 23 Jan PM; Guayanilla 29 Jan PM (TBC).',
     "HIGH CHALLENGE": "Drifting off Skikda since 24 Dec 12:00 (NOR); berthing held by bad weather, port expected to reopen 30 Dec; ETB TBC; master's ETD 31 Dec 08:00.",
@@ -327,10 +327,8 @@ POSLIST_NOTES = []
 NOON_REPORTS = {
     "ASOPOS": dict(time="2026-12-28T17:00:00Z", lat=40.307, lon=-73.817, sog=6.5, hdg=None, cond="Laden", where="At sea off New Jersey, heavy weather; 1,445 nm to go",
                    eta="Guayanilla 2 Jan 18:00 LT, wp", eta_iso="2027-01-02T18:00", eta_port="Guayanilla"),
-    "VALLE BIANCA": dict(time="2026-12-28T06:42:00Z", lat=8.95, lon=-79.57, sog=0.0, hdg=None, cond="Laden", where="Alongside Balboa (Rodman), berth 1 South",
-                         eta="ETS 30 Dec PM (agent)"),
-    "VALVERDE": dict(time="2026-12-29T00:01:00Z", lat=38.07, lon=118.98, sog=0.0, hdg=None, cond="Laden", where="Arrived off Dongying (NOR), pilot boarding 08:00 LT",
-                     eta="ETB 29–30 Dec (agent)"),
+    "VALLE BIANCA": dict(time="2026-12-28T17:00:00Z", lat=8.9522, lon=-79.5739, sog=0.0, hdg=50, cond="Laden", where="Alongside Balboa (Rodman), berth 1 South", eta=None),
+    "VALVERDE": dict(time="2026-12-29T02:24:00Z", lat=38.07, lon=118.98, sog=0.0, hdg=None, cond="Laden", where="All fast, Dongying", eta=None),
     "VICTORY": dict(time="2026-12-28T18:00:00Z", lat=18.412, lon=-80.03, sog=13.9, hdg=None, cond="Laden", where="At sea, Caribbean south of Cuba, to the Amazon; 2,245 nm to go",
                     eta="Fazendinha pilot station 5 Jan 08:00 LT, wp", eta_iso="2027-01-05T08:00", eta_port="BarraNorte"),
     "HIGH CHALLENGE": dict(time="2026-12-27T11:00:00Z", lat=37.095, lon=6.964, sog=0.0, hdg=None, cond="Laden", where='Drifting off Skikda awaiting berth',
