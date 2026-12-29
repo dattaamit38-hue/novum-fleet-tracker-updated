@@ -374,6 +374,10 @@ AGENT_UPDATES = {
     ("HIGH CHALLENGE", "Barcelona"): dict(berthed="2026-12-14T03:24", etc="2026-12-15T15:36", ets="2026-12-16T16:48", source="Master, 15 Dec 20:44Z and 20:38Z; master's in-port report, 15 Dec 15:32Z; agent Alfaship and master's SOF, 15 Dec 15:05Z and 14:57Z; master, 15 Dec 11:08Z; master's SOF update, 15 Dec 07:34Z and 14 Dec 11:33Z; agent Alfaship, 15 Dec 08:10Z; agent Alfaship (Barcelona), 14 Dec 11:22Z",
         note=''),
 }
+# Vessels redelivered to their owners (Amit, 29 Dec): vessel -> redelivery time, UTC, as "YYYY-MM-DDTHH:MM".
+# A vessel stays on the site for 10 days after redelivery, then the build leaves it out.
+REDELIVERED = {}
+REDELIVERY_KEEP_DAYS = 10
 INTERNAL_FILE = "novum-fleet-tracker-internal.html"   # gitignored: holds commercial cargo data
 
 
@@ -819,6 +823,13 @@ def build():
                                          f"Report of {as_of:%d %b %Y %H:%M} for times the list doesn't give. Particulars, open "
                                          "positions, remarks and charter dates from the position list; Signal AIS track from "
                                          f"{sig_name}."))
+    now_utc = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    def gone(name):
+        t = next((B.t(x) for k, x in REDELIVERED.items() if vessel_key(k) == vessel_key(name)), None)
+        return t is not None and now_utc >= t + dt.timedelta(days=REDELIVERY_KEEP_DAYS)
+    for v in [v for v in vessels if gone(v["name"])]:
+        print(f"  {v['name']}: redelivered more than {REDELIVERY_KEEP_DAYS} days ago; left off the site")
+    vessels = [v for v in vessels if not gone(v["name"])]
     report_date = max(as_of.date(), dt.datetime.strptime(POSLIST_DATE, "%d %b %Y").date() if POSLIST else as_of.date())
     data = dict(report_date=report_date.isoformat(), speed_kn=B.SPEED_KN, source=SRC.name if SRC.exists() else "previous build", notes=notes,
                 signal_file=sig_name, ops_source=ops_src, ops=ops,
