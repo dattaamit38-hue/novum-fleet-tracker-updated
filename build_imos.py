@@ -553,14 +553,30 @@ def parse_old_open(s, year):
 
 
 # ----------------------------------------------------------------------------- build
+def read_prev_build():
+    """The last published build (index.html), used when the IMOS report isn't on this machine."""
+    h = (HERE / "index.html").read_text(encoding="utf-8")
+    i = h.find('{"report_date"')
+    if i < 0:
+        sys.exit("No IMOS report and no previous build in index.html to start from")
+    d, _ = json.JSONDecoder().raw_decode(h[i:])
+    return {B.norm(v["name"]): v for v in d["vessels"]}, d.get("signal_file")
+
+
 def build():
-    as_of, voyages = read_imos(SRC)
+    PREV, prev_sig = {}, None
+    if SRC.exists():
+        as_of, voyages = read_imos(SRC)
+    else:   # no IMOS report: keep the last published schedule and apply POSLIST / agent / noon updates on top
+        PREV, prev_sig = read_prev_build()
+        as_of, voyages = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None), []
+        print(f"No {SRC.name}; starting from the previous build (index.html), {len(PREV)} vessels")
     base = read_base()
     base_by = {B.norm(v["name"]): v for v in base["vessels"]}
     # newest Signal export for the fleet (data/signal_positions_*.xlsx), merged over the track in base.html
     sig_files = sorted((HERE / "data").glob("signal_positions_*.xlsx"))
     sig_new = read_signal(sig_files[-1]) if sig_files else {}
-    sig_name = sig_files[-1].name if sig_files else base.get("signal_file")
+    sig_name = sig_files[-1].name if sig_files else (prev_sig if PREV else None) or base.get("signal_file")
     if sig_files:
         print(f"Signal export {sig_name}: {', '.join(f'{k} {len(v)}d' for k, v in sig_new.items())}")
     wb_by, wb_charter = {}, {}
@@ -568,67 +584,77 @@ def build():
         wb_date, wb_vessels, _sire, wb_charter = B.read_workbook()
         wb_by = {v["key"]: v for v in wb_vessels}
         print(f"Position list {B.XLSX.name}: {wb_date}; {len(wb_vessels)} vessels")
-    print(f"IMOS report as of {as_of}; {len(voyages)} voyages. Previous build: {base['source']} ({base['report_date']})")
+    if not PREV:
+        print(f"IMOS report as of {as_of}; {len(voyages)} voyages. Previous build: {base['source']} ({base['report_date']})")
     out, notes = [], []
     for name in VESSELS:
         vs = sorted([v for v in voyages if v["vessel"] == name], key=lambda v: v["calls"][0]["arr"])
-        if not vs:
+        if not vs and B.norm(name) in PREV:   # previous build: same origin, open position and texts
+            p = PREV[B.norm(name)]
+            stops, origin = [], (dict(port=p["origin"]["port"], dep=p["origin"]["dep"]) if p.get("origin") else None)
+            status, current, remarks = p.get("status"), p.get("current"), p.get("remarks")
+            open_pos, open_date = p.get("open_pos"), p.get("open_date")
+        elif not vs:
             print(f"  ! {name}: not in the IMOS report"); continue
-        calls = [c for v in vs for c in v["calls"]]
-        for c in calls:
-            c["key"] = IMOS_PORT.get(c["imos_port"], "?" + c["imos_port"])
-        calls = merge_same_port(calls)
-        past = [c for c in calls if c["dep"] and c["dep"] <= as_of]
-        ahead = [c for c in calls if not (c["dep"] and c["dep"] <= as_of)]
-        last_done = past[-1] if past else None
-        for c in ([last_done] if last_done else []) + ahead:   # only calls drawn on the map need a position
-            if c["key"].startswith("?"):
-                sys.exit(f"{name}: no map position for IMOS port {c['imos_port']!r}; add it to IMOS_PORT / build.PORTS")
-
-        stops = []
-        for c in ahead:
-            ref = cargo_ref(c["voy_remarks"])
-            cargo = "; ".join(f"{g.title() or 'Cargo'} {q:,.0f} MT" for g, q in c["cargoes"])
-            extra = "; then " + ", ".join(FUNC_NAME.get(x["func"], x["func"]).lower() for x in c["extra"]) if c["extra"] else ""
-            bits = [f"{FUNC_NAME.get(c['func'], c['func'])} (IMOS {c['func']}){extra}",
-                    f"ETA {fdt(c['arr'])}{' actual' if c['arr_act'] else ''}",
-                    f"ETS {fdt(c['dep'])}{' actual' if c['dep_act'] else ''}"]
-            if cargo: bits.append(cargo)
-            if c["agent"]: bits.append(f"Agent {c['agent']}")
-            if c["rob"]: bits.append(f"ROB arr LSF {c['rob'][0]:,.0f} / LSM {c['rob'][1]:,.0f}")
-            stop = dict(port=c["key"], arr=B.iso(c["arr"]), dep=B.iso(c["dep"]) if c["dep"] else None,
-                        act=FUNC[c["func"]], voy=ref or f"Voy {c['voy']}", tbc=not (c["arr_act"] or c["dep_act"]),
-                        note="; ".join(bits))
-            if c["arr_act"] and c["arr"] <= as_of:
-                stop["alongside"] = True   # IMOS has an actual arrival, so the ship is in port
-            stops.append(stop)
-        origin = None
-        if last_done and stops:
-            origin = dict(port=last_done["key"], dep=B.iso(last_done["dep"]))
-
-        # status and the particulars' "current position" column
-        here = next((c for c in ahead if c["arr"] <= as_of), None)
-        if here:
-            status = f"In port ({FUNC_NAME.get(here['func'], 'port call').lower()})"
-            current = f"At {B.PORTS[here['key']][0]} since {fdt(here['arr'])}"
-        elif ahead:
-            status = "At sea"
-            current = f"At sea to {B.PORTS[ahead[0]['key']][0]}, ETA {fdt(ahead[0]['arr'])}"
         else:
-            status = "Open"
-            current = f"Open since {fdt(calls[-1]['dep'])}"
-        end = calls[-1]
-        open_pos = B.PORTS[end["key"]][0] + ("" if end["dep_act"] else " (est.)")
-        open_date = end["dep"].strftime("%d %b %H:%M") if end["dep"] else "TBC"
-        remarks = " | ".join(
-            f"Voy {v['voyage']}: " + " - ".join(f"{c['func']} {c['imos_port'].title()}" for c in v["calls"])
-            + (f" ({v['remarks']})" if v["remarks"] else "") for v in vs if any(c["dep"] is None or c["dep"] > as_of for c in v["calls"]))
+            calls = [c for v in vs for c in v["calls"]]
+            for c in calls:
+                c["key"] = IMOS_PORT.get(c["imos_port"], "?" + c["imos_port"])
+            calls = merge_same_port(calls)
+            past = [c for c in calls if c["dep"] and c["dep"] <= as_of]
+            ahead = [c for c in calls if not (c["dep"] and c["dep"] <= as_of)]
+            last_done = past[-1] if past else None
+            for c in ([last_done] if last_done else []) + ahead:   # only calls drawn on the map need a position
+                if c["key"].startswith("?"):
+                    sys.exit(f"{name}: no map position for IMOS port {c['imos_port']!r}; add it to IMOS_PORT / build.PORTS")
+
+            stops = []
+            for c in ahead:
+                ref = cargo_ref(c["voy_remarks"])
+                cargo = "; ".join(f"{g.title() or 'Cargo'} {q:,.0f} MT" for g, q in c["cargoes"])
+                extra = "; then " + ", ".join(FUNC_NAME.get(x["func"], x["func"]).lower() for x in c["extra"]) if c["extra"] else ""
+                bits = [f"{FUNC_NAME.get(c['func'], c['func'])} (IMOS {c['func']}){extra}",
+                        f"ETA {fdt(c['arr'])}{' actual' if c['arr_act'] else ''}",
+                        f"ETS {fdt(c['dep'])}{' actual' if c['dep_act'] else ''}"]
+                if cargo: bits.append(cargo)
+                if c["agent"]: bits.append(f"Agent {c['agent']}")
+                if c["rob"]: bits.append(f"ROB arr LSF {c['rob'][0]:,.0f} / LSM {c['rob'][1]:,.0f}")
+                stop = dict(port=c["key"], arr=B.iso(c["arr"]), dep=B.iso(c["dep"]) if c["dep"] else None,
+                            act=FUNC[c["func"]], voy=ref or f"Voy {c['voy']}", tbc=not (c["arr_act"] or c["dep_act"]),
+                            note="; ".join(bits))
+                if c["arr_act"] and c["arr"] <= as_of:
+                    stop["alongside"] = True   # IMOS has an actual arrival, so the ship is in port
+                stops.append(stop)
+            origin = None
+            if last_done and stops:
+                origin = dict(port=last_done["key"], dep=B.iso(last_done["dep"]))
+
+            # status and the particulars' "current position" column
+            here = next((c for c in ahead if c["arr"] <= as_of), None)
+            if here:
+                status = f"In port ({FUNC_NAME.get(here['func'], 'port call').lower()})"
+                current = f"At {B.PORTS[here['key']][0]} since {fdt(here['arr'])}"
+            elif ahead:
+                status = "At sea"
+                current = f"At sea to {B.PORTS[ahead[0]['key']][0]}, ETA {fdt(ahead[0]['arr'])}"
+            else:
+                status = "Open"
+                current = f"Open since {fdt(calls[-1]['dep'])}"
+            end = calls[-1]
+            open_pos = B.PORTS[end["key"]][0] + ("" if end["dep_act"] else " (est.)")
+            open_date = end["dep"].strftime("%d %b %H:%M") if end["dep"] else "TBC"
+            remarks = " | ".join(
+                f"Voy {v['voyage']}: " + " - ".join(f"{c['func']} {c['imos_port'].title()}" for c in v["calls"])
+                + (f" ({v['remarks']})" if v["remarks"] else "") for v in vs if any(c["dep"] is None or c["dep"] > as_of for c in v["calls"]))
 
         b = base_by.get(B.norm(name))
         if b is None:
             print(f"  ! {name}: no particulars in the previous build")
             b = dict(name=name, segment=None, year=None, dwt=None, cubics=None, draft=None, beam=None, loa=None,
                      cargoes=None, signal=[], charter=None)
+        if B.norm(name) in PREV:   # particulars, charter and AIS track as last published
+            b = {k: PREV[B.norm(name)].get(k) for k in ("name", "segment", "year", "dwt", "cubics", "draft", "beam", "loa",
+                                                 "cargoes", "signal", "charter")}
         charter = b.get("charter")
         w = wb_by.get(B.norm(name))
         if w:   # newer position list: particulars and the list's own text win
@@ -713,7 +739,7 @@ def build():
 
     sig_added = read_signal(SIGNAL_ADDED)
     for x in EXTRA:
-        track = sig_added.get(B.norm(x["name"]), [])
+        track = sig_added.get(B.norm(x["name"])) or PREV.get(B.norm(x["name"]), {}).get("signal") or []
         last = track[-1] if track else None
         stops = [dict(s) for s in x.get("stops", [])]
         for st in stops:
@@ -749,12 +775,17 @@ def build():
                             cargo=[o for o in ops if vessel_key(o["vessel"]) == vessel_key(x["name"])]))
         print(f"  {x['name']}: {len(track)} Signal days (last {last['day'] if last else '-'}); {len(stops)} stops")
     notes[0:0] = [dict(vessel=v, text=t) for v, t in POSLIST_NOTES]
-    notes.insert(0, dict(vessel="", text=f"Itineraries from the Novum position list of {POSLIST_DATE}, with the IMOS Vessel Position "
+    if PREV:
+        notes.insert(0, dict(vessel="", text=f"Itineraries from the Novum position list of {POSLIST_DATE}, updated from agents', "
+                                             "masters' and operators' emails. Particulars, open positions and charter dates "
+                                             f"as last published; Signal AIS track from {sig_name}."))
+    else:
+        notes.insert(0, dict(vessel="", text=f"Itineraries from the Novum position list of {POSLIST_DATE}, with the IMOS Vessel Position "
                                          f"Report of {as_of:%d %b %Y %H:%M} for times the list doesn't give. Particulars, open "
                                          "positions, remarks and charter dates from the position list; Signal AIS track from "
                                          f"{sig_name}."))
     report_date = max(as_of.date(), dt.datetime.strptime(POSLIST_DATE, "%d %b %Y").date() if POSLIST else as_of.date())
-    data = dict(report_date=report_date.isoformat(), speed_kn=B.SPEED_KN, source=SRC.name, notes=notes,
+    data = dict(report_date=report_date.isoformat(), speed_kn=B.SPEED_KN, source=SRC.name if SRC.exists() else "previous build", notes=notes,
                 signal_file=sig_name, ops_source=ops_src, ops=ops,
                 generated=dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
                 updated_utc=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), vessels=vessels)
