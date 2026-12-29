@@ -171,6 +171,10 @@ a.btn { text-decoration: none; color: var(--fg); }
 .voy[open] .chev { transform: rotate(90deg); }
 .voy .vno { font-family: var(--mono); font-size: 11px; background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 3px; }
 .voy .vt { font-weight: 600; font-size: 15px; }
+.voy .vstate { font-size: 10.5px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; justify-self: end; }
+.voy .vstate.last { background: var(--line-2); color: var(--fg-2); }
+.voy .vstate.current { background: var(--accent-soft); color: var(--accent); }
+.voy .vstate.next { border: 1px solid var(--line); color: var(--fg-3); }
 .voy .vsub { grid-column: 3 / 5; color: var(--fg-2); font-size: 13px; }
 .calls { background: var(--panel-2); border-top: 1px solid var(--line-2); padding: 12px 12px 6px 14px; }
 .call { display: grid; grid-template-columns: 22px 1fr auto; gap: 0 10px; position: relative; padding-bottom: 14px; }
@@ -1406,9 +1410,20 @@ function renderVoyages(v) {
   const q = (renderSide.vq || "").toLowerCase();
   // group stops by voyage reference
   const groups = [];
-  v.stops.forEach((s, i) => { const key = s.voy || "Current voyage"; let g = groups[groups.length - 1];
+  v.stops.forEach((s, i) => { const key = s.voy || ""; let g = groups[groups.length - 1];
     if (!g || g.key !== key) groups.push(g = { key, idx: [] }); g.idx.push(i); });
   if (!groups.length) groups.push({ key: "No voyage scheduled", idx: [] });
+  // a voyage is complete once the ship has left its last discharge port (its last call if it has no discharge);
+  // the first voyage not complete is the current one, later ones are next
+  const isDisch = a => /discharge/i.test(a || "");
+  groups.forEach(g => {
+    const st_ = g.idx.map(i => v.stops[i]);
+    const end = [...st_].reverse().find(s => isDisch(s.act)) || st_[st_.length - 1];
+    const tOut = end ? T(end.dep) : null;
+    g.done = !!(tOut && tNow >= tOut);
+  });
+  const curGi = groups.findIndex(g => !g.done);
+  groups.forEach((g, gi) => { g.state = g.done ? "last" : gi === curGi ? "current" : "next"; });
   const usedCargo = new Set();
   let html = "";
   groups.forEach((g, gi) => {
@@ -1440,9 +1455,11 @@ function renderVoyages(v) {
     if (q && !JSON.stringify(items).toLowerCase().includes(q) && !label.toLowerCase().includes(q)) return;
     const gCargo = (v.cargo || []).find(c => c.ref && g.key.replace(/\s/g, "") === c.ref.replace(/\s/g, ""));
     if (gCargo) usedCargo.add(gCargo);
-    html += `<details class="voy ${active ? "open" : ""}" ${active || gi === 0 ? "open" : ""}><summary>
+    const isOpen = g.state === "current";   // completed voyages (left the last discharge port) stay closed
+    const stateTxt = { last: "Last voyage", current: "Current voyage", next: "Next voyage" }[g.state];
+    html += `<details class="voy ${g.state === "current" ? "open" : ""}" ${isOpen ? "open" : ""}><summary>
       <svg class="chev" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
-      <span class="vno">${esc(g.key.replace("Next voyage", "Next"))}</span><span class="vt">${esc(label)}</span><span></span>
+      ${g.key && g.key !== "No voyage scheduled" ? `<span class="vno">${esc(g.key)}</span>` : "<span></span>"}<span class="vt">${esc(label)}</span><span class="vstate ${g.state}">${stateTxt}</span>
       <span class="vsub">${fD(t0)} | ${esc(gCargo ? gCargo.product : (v.cargoes || "").split("/")[0].trim())}${gCargo && gCargo.qty ? " | " + esc(gCargo.qty.replace(/ bbls.*$/i, "")) + " bbls" : ""} | ${esc(kdwt(v))} DWT</span></summary>${gCargo ? cargoBlock(gCargo) : ""}<div class="calls">`;
     items.forEach((it, k) => {
       const nxt = items.slice(k + 1).find(x => x.t);
