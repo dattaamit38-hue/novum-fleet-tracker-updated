@@ -671,7 +671,9 @@ function sigTime(r) {
   let t = Date.UTC(y, m - 1, d, 12) - (r.days_since_ais || 0) * DAY;
   return Math.min(t, Date.now() - 30 * 60000);
 }
-const sigLatest = v => (v.signal && v.signal.length) ? v.signal[v.signal.length - 1] : null;
+// latest Signal AIS record, only if seen in the last 24 h (Amit, 29 Dec); older records are not shown on cards or used as a position
+const sigLatest = v => { const r = (v.signal && v.signal.length) ? v.signal[v.signal.length - 1] : null;
+  return r && Date.now() - sigTime(r) <= DAY ? r : null; };
 function sigNear(v, t, hours) {
   let best = null, bd = Infinity;
   (v.signal || []).forEach(r => { const d = Math.abs(sigTime(r) - t); if (d < bd) { bd = d; best = r; } });
