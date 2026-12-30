@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Novum Fleet Tracker Updated</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22%230f2a4d%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2226.5%22%20fill%3D%22none%22%20stroke%3D%22%235ea0f2%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2222.5%22%20fill%3D%22none%22%20stroke%3D%22%235ea0f2%22%20stroke-width%3D%221%22%20stroke-dasharray%3D%222%202.2%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2240.5%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2C%20%27Times%20New%20Roman%27%2C%20serif%22%20font-size%3D%2223%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20letter-spacing%3D%22-.5%22%3EAD%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Novum Fleet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -51,6 +57,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .topbar { display: flex; align-items: center; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 16px; min-width: 0; }
 .topbar h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
 .topbar h1 .sub { color: var(--fg-2); font-weight: 400; }
+.topbar .stamp { flex: none; width: 38px; height: 38px; display: block; transform: rotate(-8deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
 .topbar .back { border: 0; background: none; padding: 4px; display: grid; place-items: center; color: var(--fg); }
 .topbar .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 500; border: 1px solid var(--line); background: var(--panel-2); white-space: nowrap; }
@@ -336,6 +343,7 @@ dialog p { margin: 0 0 12px; color: var(--fg-2); font-size: 13px; }
     <button class="back" id="backBtn" title="Show whole fleet" aria-label="Show whole fleet">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 3 10.5l7.3 2.2L12.5 20z"/></svg>
     </button>
+    <span class="stamp" title="AD" aria-hidden="true"><svg width="38" height="38" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#0f2a4d"/><circle cx="32" cy="32" r="26.5" fill="none" stroke="#5ea0f2" stroke-width="2"/><circle cx="32" cy="32" r="22.5" fill="none" stroke="#5ea0f2" stroke-width="1" stroke-dasharray="2 2.2"/><text x="32" y="40.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="700" fill="#fff" letter-spacing="-.5">AD</text></svg></span>
     <h1 id="title">Novum fleet</h1>
     <div class="meta">
       <span class="pill" id="reportPill"></span>
