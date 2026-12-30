@@ -783,8 +783,14 @@ def build():
             p = B.route(sched["origin"], stops[0]["port"]); d = B.path_nm(p)
             origin = dict(port=sched["origin"], name=B.PORTS[sched["origin"]][0], dep=sched["origin_dep"],
                           est=False, path=p, nm=round(d))
+        noon = next((n for k, n in NOON_REPORTS.items() if vessel_key(k) == vessel_key(v["name"])), None)
+        # "Reported" on the card: the master's latest noon report where it is newer than the IMOS report (Amit, 30 Dec)
+        if noon and noon.get("where") and noon.get("time"):
+            nt = dt.datetime.fromisoformat(noon["time"].replace("Z", "+00:00")).replace(tzinfo=None)
+            if nt > as_of or not SRC.exists():
+                v = dict(v, current=f'{noon["where"]} · {nt.day} {nt.strftime("%b")}')
         vessels.append(dict(v, stops=stops, legs=legs, origin=origin, region=None, window=None,
-                            noon=next((n for k, n in NOON_REPORTS.items() if vessel_key(k) == vessel_key(v["name"])), None),
+                            noon=noon,
                             cargo=[o for o in ops if vessel_key(o["vessel"]) == vessel_key(v["name"])]))
 
     sig_added = read_signal(SIGNAL_ADDED)
@@ -808,7 +814,7 @@ def build():
         if stops:
             end = stops[-1]
             status = x.get("status") or ("At sea" if last and (last["move"] or "").lower() == "seagoing" else "In port")
-            current = x.get("current") or f"Signal AIS {last['day']}: {last['move'].lower()} near {last['lat']:.2f}, {last['lon']:.2f}" if last else ""
+            current = x.get("current") or (f"Signal AIS {last['day']}: {last['move'].lower()} near {last['lat']:.2f}, {last['lon']:.2f}" if last else "")
             open_pos, open_date = end["name"], "TBC (ETA " + B.t(end["arr"]).strftime("%d %b %H:%M") + " LT)"
         else:
             status = "Last seen (Signal)"
