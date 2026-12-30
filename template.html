@@ -1696,11 +1696,11 @@ function renderCargo() {
 function renderPart() {
   const n = v => v == null ? "–" : v;
   let h = `<h2>Particulars</h2><p class="lede">From the position list of ${fD(REPORT)}. DWT and cubics are in thousands (MT and m³); draft, beam and LOA are in metres.</p>
-  <div class="tablebox"><table class="t"><thead><tr><th>Vessel</th><th>Type</th><th>Built</th><th>DWT</th><th>Cubics</th><th>Draft</th><th>Beam</th><th>LOA</th><th>Last 3 cargoes</th><th>Open</th><th>Redelivery</th><th>MMSI / IMO</th></tr></thead><tbody>`;
+  <div class="tablebox"><table class="t"><thead><tr><th>Vessel</th><th>Type</th><th>Built</th><th>DWT</th><th>Cubics</th><th>Draft</th><th>Beam</th><th>LOA</th><th>Last 3 cargoes</th><th>Redelivery</th><th>MMSI / IMO</th></tr></thead><tbody>`;
   V.forEach(v => {
     const c = v.charter || {}, id = IDS[v.name.toUpperCase()] || {};
     h += `<tr><td><b>${esc(titleCase(v.name))}</b></td><td>${esc(v.segment)}</td><td class="n">${n(v.year)}</td><td class="n">${n(v.dwt)}</td><td class="n">${n(v.cubics)}</td>
-      <td class="n">${n(v.draft)}</td><td class="n">${n(v.beam)}</td><td class="n">${n(v.loa)}</td><td>${esc(v.cargoes)}</td><td>${esc(v.open_pos)}<br><span style="color:var(--fg-2)">${esc(v.open_date)}</span></td>
+      <td class="n">${n(v.draft)}</td><td class="n">${n(v.beam)}</td><td class="n">${n(v.loa)}</td><td>${esc(v.cargoes)}</td>
       <td>${c.earliest ? fDd(T(c.earliest + "T00:00")) + " – " + fD(T(c.latest + "T00:00")) : "–"}</td>
       <td class="mono" style="font-size:12px">${esc(id.mmsi || "–")}<br>${esc(id.imo || "–")}</td></tr>`;
   });
