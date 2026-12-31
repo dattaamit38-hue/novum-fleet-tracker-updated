@@ -1287,6 +1287,27 @@ function renderWxBar() {
   bar.querySelectorAll("button[data-w]").forEach(b => b.onclick = () => { wxMode = b.dataset.w; LS.set("wxOverlay", wxMode); wxGrid = null; renderWxBar.open = false; applyWxMode(); renderWxBar(); });
 }
 function wxInfo(html) { const el = document.getElementById("wxInfo"); el.hidden = !html; el.innerHTML = html ? html + `<button class="x" title="Hide" aria-label="Hide">×</button>` : ""; if (html) el.querySelector(".x").onclick = () => { el.hidden = true; }; }
+/* Newest day the NASA sea-temperature analysis has published (it can run several days late; a missing day gives blank tiles).
+   Probes one mid-Atlantic tile per day, newest first; if the browser cannot read the tile, falls back to 3 days ago. */
+let SST_DAY = null;
+function sstDate() {
+  if (SST_DAY) return Promise.resolve(SST_DAY);
+  const day = k => { const d = new Date(Date.now() - k * DAY); d.setUTCHours(12, 0, 0, 0); return d; };
+  const probe = d => new Promise(res => {
+    const ds = `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`, img = new Image(), to = setTimeout(() => res(false), 6000);
+    img.crossOrigin = "anonymous";
+    img.onerror = () => { clearTimeout(to); res(false); };
+    img.onload = () => { clearTimeout(to);
+      try { const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"); x.drawImage(img, 0, 0, 32, 32);
+        const a = x.getImageData(0, 0, 32, 32).data; let n = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 0) n++;
+        res(n > 50); } catch (e) { res(null); } };
+    img.src = `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GHRSST_L4_MUR_Sea_Surface_Temperature/default/${ds}/GoogleMapsCompatible_Level7/2/1/1.png`;
+  });
+  return (async () => {
+    for (let k = 1; k <= 8; k++) { const r = await probe(day(k)); if (r === null) break; if (r) return (SST_DAY = day(k)); }
+    return day(3);
+  })();
+}
 async function applyWxMode() {
   if (!map) return;
   syncMaskLayer();
@@ -1294,7 +1315,10 @@ async function applyWxMode() {
   layers.wx.clearLayers(); wxInfo(""); flowClear();
   if (wxMode === "wind" || wxMode === "waves") return loadWxGrid(true);
   if (wxMode === "sst") {
-    const d = new Date(Date.now() - 2 * DAY), ds = `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`;
+    wxInfo("Loading sea surface temperature…");
+    const req = ++wxReq, d = await sstDate();
+    if (req !== wxReq || wxMode !== "sst") return;
+    const ds = `${d.getUTCFullYear()}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`;
     wxTile = L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GHRSST_L4_MUR_Sea_Surface_Temperature/default/${ds}/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png`,
       { maxNativeZoom: 7, maxZoom: 19, opacity: 0.7, attribution: 'Sea temperature: <a href="https://earthdata.nasa.gov/gibs" target="_blank">NASA GIBS</a> / GHRSST MUR' }).addTo(map);
     wxInfo(`Sea surface temperature, ${fD(d)} (satellite analysis) <span class="ramp" style="background:linear-gradient(90deg,#2c1b6e,#2a63c8,#2fb5c9,#8fd16a,#f4d03f,#f08a2c,#c62f2a)"></span> cold → warm`);
@@ -1739,7 +1763,8 @@ function renderCard() {
       <dt>Source</dt><dd><span class="src proj">${proj.state === "region" ? "Area only" : "Projected"}</span></dd>
       <dt>Status</dt><dd>${esc(proj.text)}</dd>
       ${proj.state === "sea" ? `<dt>Position</dt><dd>${proj.ll[0].toFixed(2)}°, ${(((proj.ll[1] + 540) % 360) - 180).toFixed(2)}°</dd><dt>Course</dt><dd>${Math.round(proj.hdg)}°</dd>
-      <dt>Avg speed</dt><dd>${proj.seg.path && proj.seg.t1 && proj.seg.t0 ? (pathNm(proj.seg.path) / ((proj.seg.t1 - proj.seg.t0) / HOUR)).toFixed(1) + " kn" : "–"}</dd>
+      ${v.noon && v.noon.sog != null ? `<dt>Reported speed</dt><dd>${(+v.noon.sog).toFixed(1)} kn <span style="color:var(--fg-3)">· noon report ${fDT(new Date(v.noon.time))}</span></dd>` : ""}
+      <dt title="Route distance on this map divided by the time to the ETA. Not a reported speed.">Speed to make ETA</dt><dd>${proj.seg.path && proj.seg.t1 && proj.seg.t0 ? (pathNm(proj.seg.path) / ((proj.seg.t1 - proj.seg.t0) / HOUR)).toFixed(1) + ' kn <span style="color:var(--fg-3)">· est. from map route</span>' : "–"}</dd>
       <dt>Leg</dt><dd>${proj.seg.path ? Math.round(pathNm(proj.seg.path)).toLocaleString() + " nm" : "–"}</dd>` : ""}
       <dt>Reported</dt><dd>${esc(v.current || "–")}</dd>
       <dt>Next</dt><dd>${esc(nextEvent(v, new Date(tNow)) || "–")}</dd></dl>
