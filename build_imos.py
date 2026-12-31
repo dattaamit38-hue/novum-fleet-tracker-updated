@@ -35,15 +35,15 @@ EXTRA = [
          # 10 Dec (operations update): NOR Cardón 05 Dec; ETB 10 Dec PM; loading from 10 Dec LPM; for Texas City.
          # No ETS or Texas City ETA given: ETS assumed about 2½ days after loading starts, ETA at 12 kn (both est.).
          # Cargo details stay in the internal page only.
-         status='At anchor in the Mississippi near St. Charles since 20 Dec 23:30; berthing 1 Jan 06:00, discharge from 09:00; ETC 2 Jan 09:00, sailing 2 Jan 13:00 (agent, subject to change)',
+         status='At anchor in the Mississippi near St. Charles since 20 Dec 23:30; berthing 1 Jan PM after the ship ahead, all fast about 16:00; ETC 2 Jan 19:00, sailing 2 Jan 23:00 (agent, TBC)',
          current="At anchor, Mississippi River anchorage near St. Charles, awaiting berth",
          stops=[dict(port="Delaware", arr=None, dep=None, act="Port call", voy="", tbc=True,
                      note='Signal AIS 29 Nov: stopped in the Delaware River; departure time not reported'),
                 dict(port="PuntaCardon", arr="2026-12-05T12:00", etb="2026-12-10T16:00", dep="2026-12-15T04:00", est_dep=True,
                      act="Load", voy="26DPP170", tbc=True,
                      note='NOR 05 Dec; berthed 10 Dec PM; loading completed 14 Dec 07:48; sailed 15 Dec early (shown 04:00, est.)'),
-                dict(port="StCharles", arr="2026-12-20T23:30", etb="2027-01-01T06:00", dep="2027-01-02T13:00", act="Discharge", voy="26DPP170", tbc=True,
-                     note='Discharge. NOR at SW Pass 20 Dec 09:00; at the river anchorage since 20 Dec 23:30. Berthing 1 Jan 06:00, discharge from 09:00; ETC 2 Jan 09:00, ETS 13:00 (agent, subject to change).')]),
+                dict(port="StCharles", arr="2026-12-20T23:30", etb="2027-01-01T16:00", dep="2027-01-02T23:00", act="Discharge", voy="26DPP170", tbc=True,
+                     note='Discharge. NOR at SW Pass 20 Dec 09:00; at the river anchorage since 20 Dec 23:30. Berthing 1 Jan PM after the ship ahead (all fast about 16:00); ETC 2 Jan 19:00, ETS 23:00 (agent, TBC).')]),
     dict(name="MONTE TAMARO", imo="9393096", mmsi="636026194", flag="Liberia", year=2009, dwt=75.0, loa=229, beam=33,
          type="Panamax (LR1) tanker",
          # 10 Dec (operations update): all fast Punta Cardón 06 Dec AM, loaded 06-08 Dec, sailed 10 Dec 01:30 LT,
@@ -268,7 +268,7 @@ POSLIST = {
         dict(port="Guayanilla", arr="2026-12-26T17:00", etb="2026-12-26T18:42", dep="2026-12-28T14:00", act="Discharge", voy="26DPP150", tbc=False,
              note='NOR 26 Dec 17:00, all fast 18:42; bunkered overnight; discharged 27 Dec 08:06 to 28 Dec 03:48; sailed 28 Dec 14:00 for San Juan.'),
         dict(port="SanJuan", arr="2026-12-29T06:18", etb="2026-12-29T15:00", dep="2027-01-01T12:30", est_dep=True, act="Discharge", voy="26DPP150", tbc=True,
-             note='Discharge of the balance; NOR 29 Dec 06:18; all fast Dock D 15:00; discharging (brief stop 21:30–23:18 for a line shift). shore stopped cargo work 31 Dec. Departure pilot booked 1 Jan 12:30 (agent).'),
+             note='Discharge of the balance; NOR 29 Dec 06:18; all fast Dock D 15:00; discharging (brief stop 21:30–23:18 for a line shift). ETC 1 Jan 01:00 incl. stripping after shore stops; departure pilot booked 1 Jan 12:30 (agent).'),
         dict(port="PuertoLaCruz", arr="2027-01-04T12:00", dep=None, act="Load", voy="26DPP177", tbc=True,
              note="Next voyage (26DPP177): load at the refinery terminal; voyage orders issued, full speed from San Juan; ETA about 4 Jan (est. from the 1 Jan sailing; master to update); about 2 days in port assumed; then St. Charles, LA."),
         dict(port="StCharles", arr=None, dep=None, act="Discharge", voy="26DPP177", tbc=True,
@@ -282,8 +282,8 @@ POSLIST = {
              note='Loaded; NOR 23 Dec 14:00. All fast Dock 5 24 Dec 01:06; loaded 03:48 to 23:54. Sailed 25 Dec 03:30.'),
         dict(port="BarraNorte", arr="2027-01-05T08:00", dep=None, act="Transit", voy="26DPP172", tbc=True,
              note='Amazon bar inbound; Fazendinha pilot station 5 Jan 08:00 (authorities board 08:30, river pilots 12:00); Itacoatiara 8 Jan AM, Manaus 8 Jan PM (agent, wp).'),
-        dict(port="Manaus", arr="2027-01-08T16:00", dep="2027-01-19T12:00", act="Discharge / load", voy="26DPP172", tbc=True,
-             note='ETA and ETB 8 Jan PM; discharge (26DPP172) ETC 11 Jan PM, unberth 12 Jan AM (agent); tank cleaning at anchor, then load (26DPP159); ETS about 19 Jan (operator, TBC); Barra Norte window 21–25 Jan.'),
+        dict(port="Manaus", arr="2027-01-08T16:00", dep="2027-01-19T16:00", act="Discharge / load", voy="26DPP172", tbc=True,
+             note='ETB 8 Jan PM; discharge (26DPP172) ETC 11 Jan PM; 12 Jan to anchor for tank cleaning; load berth 13 Jan PM (26DPP159), ETC 18 Jan PM, ETS 19 Jan PM (agent, TBC); Barra Norte window 21–25 Jan.'),
         dict(port="BarraNorte", arr="2027-01-22T16:00", dep=None, act="Transit", voy="26DPP159", tbc=True,
              note='Amazon bar outbound, about 22 Jan PM; departure tidal window 21–25 Jan only (next 20–23 Feb).'),
         dict(port="Guayanilla", arr="2027-01-28T16:00", dep=None, act="Discharge", voy="26DPP159", tbc=True,
@@ -333,7 +333,7 @@ POSLIST_STATUS = {   # where the list's remarks (and agents' updates) say more t
     "VICTORY": 'At sea in the Caribbean, laden; Fazendinha pilot station 5 Jan 08:00; Manaus 8 Jan, discharge then load, ETS about 19 Jan; Barra Norte outbound about 22 Jan; Guayanilla about 28 Jan (TBC).',
     "HIGH CHALLENGE": "All fast at Skikda pier P2 30 Dec 12:24 after drifting since 24 Dec (heavy swell); discharging since 31 Dec 00:12 after a line flush; ETS 1 Jan 12:00 (agent; master: ETC 1 Jan 18:00, ETD 2 Jan 04:00).",
     "ATA VOYAGER": 'All fast Dock 9, St. Croix 30 Dec 03:42 after drifting since 28 Dec (berth occupied); loading completed 31 Dec 04:54; ETD 08:12 awaiting pilot (agent); then Georgetown, ETA 4 Jan AM (master).',
-    "MONARCA 1": 'Still detained by the USCG at Guayanilla, PR (since 18 Dec); loading in Puerto Rico cancelled; owners asking the USCG for a single voyage to Trinidad for repairs; then Antigua to load (TBC).',
+    "MONARCA 1": 'Still detained by the USCG at Guayanilla, PR (since 18 Dec); loading in Puerto Rico cancelled; owners asking the USCG for a single voyage to Trinidad for repairs; class surveyor attends 2 Jan, then flag and USCG review; then Antigua (TBC).',
 }
 POSLIST_NOTES = []
 
