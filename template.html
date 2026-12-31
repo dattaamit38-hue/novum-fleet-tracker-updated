@@ -961,7 +961,7 @@ function alerts() {
 /* ------------------------------------------------------------ map */
 function initMap() {
   if (!window.L) { document.getElementById("mapFallback").hidden = false; return; }
-  map = L.map("map", { zoomControl: false, worldCopyJump: false, minZoom: 2 }).setView([18, -55], 3);
+  map = L.map("map", { zoomControl: false, worldCopyJump: false, minZoom: 2 }).setView(HOME_VIEW[0], HOME_VIEW[1]);
   const OFM_ATTR = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
   const ESRI_ATTR = 'Tiles &copy; <a href="https://www.esri.com" target="_blank">Esri</a> &mdash; Esri, GEBCO, NOAA, Garmin, HERE and others';
   const vec = style => (L.maplibreGL && window.maplibregl) ? L.maplibreGL({ style: "https://tiles.openfreemap.org/styles/" + style, attribution: OFM_ATTR }) : null;
@@ -1186,6 +1186,7 @@ function shipPopupHtml(v) {
   }
   return h + `</div>`;
 }
+const HOME_VIEW = [[9.5, -72], 4];   // default fleet view: centre, zoom
 function fit() {
   if (!map) return;
   let pts = [];
@@ -1193,7 +1194,7 @@ function fit() {
   list.forEach(v => { v.segs.forEach(g => { if (g.path) pts = pts.concat(g.path); else if (g.stop) pts.push([g.stop.lat, g.stop.lon]); });
     if (v.region && sel !== null) pts.push([v.region.lat, v.region.lon]);
     const st = vesselState(v, tNow); if (st) pts.push(st.ll); });
-  if (sel === null) pts = pts.filter(p => p[1] > -130).concat(V.map(v => vesselState(v, tNow)).filter(Boolean).map(st => st.ll));   // fleet view: Atlantic routes plus every ship
+  if (sel === null) { map.setView(HOME_VIEW[0], HOME_VIEW[1]); return; }   // fleet view: Caribbean, Gulf and northern South America (Amit, 31 Dec)
   if (pts.length) map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [290, 30], paddingBottomRight: [30, 80], maxZoom: 7 });
 }
 
