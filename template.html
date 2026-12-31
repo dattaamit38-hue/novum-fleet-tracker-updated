@@ -335,6 +335,7 @@ dialog p { margin: 0 0 12px; color: var(--fg-2); font-size: 13px; }
   .idgrid { grid-template-columns: 1fr 1fr; } .idgrid .nmcell { grid-column: 1 / -1; font-weight: 600; margin-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.leaflet-control-scale-line { background: var(--panel); color: var(--fg); border-color: var(--fg-2); font-size: 11px; font-weight: 600; box-shadow: var(--shadow); }
 </style>
 </head>
 <body>
@@ -1003,7 +1004,16 @@ function initMap() {
     } catch (e) { fallback(); }
   } else fallback();
   syncMaskLayer();
-  L.control.scale({ imperial: false, position: "bottomright" }).addTo(map);
+  // Scale in nautical miles, top right under the zoom buttons, clear of the time bar and position readout (Amit, 31 Dec)
+  const NmScale = L.Control.Scale.extend({
+    _update() {
+      const m = this._map, y = m.getSize().y / 2;
+      const metres = m.distance(m.containerPointToLatLng([0, y]), m.containerPointToLatLng([this.options.maxWidth, y]));
+      const nm = metres / 1852, n = nm >= 1 ? this._getRoundNum(nm) : ([0.5, 0.2, 0.1].find(x => x <= nm) || 0.05);
+      this._updateScale(this._mScale, n + " nm", n / nm);
+    }
+  });
+  new NmScale({ metric: true, imperial: false, position: "topright", maxWidth: 110 }).addTo(map);
   layers.routes = L.layerGroup().addTo(map);
   layers.ports = L.layerGroup().addTo(map);
   layers.wx = L.layerGroup().addTo(map);
