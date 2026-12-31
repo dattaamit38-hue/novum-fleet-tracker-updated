@@ -874,6 +874,12 @@ def build():
                   vessels=[dict(v, cargo=[], remarks=unqty(v.get("remarks")), current=unqty(v.get("current"))) for v in data["vessels"]])
     write("fleet_map.html", public)
     write("index.html", public)
+    # Test page for layout experiments (Amit, 31 Dec): the ux-test branch's template, published with the same public data at /test/
+    ttpl = HERE / "test" / "template.html"
+    if ttpl.exists():
+        html = ttpl.read_text().replace("/*__DATA__*/null", json.dumps(public, separators=(",", ":"), default=str))
+        (HERE / "test" / "index.html").write_text(html)
+        print(f"Wrote test/index.html ({len(html) // 1024} KB)")
 
 
 if __name__ == "__main__":
