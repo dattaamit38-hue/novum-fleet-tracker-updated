@@ -1202,7 +1202,7 @@ function fit() {
 // Wind and waves: Open-Meteo forecast and marine APIs, drawn as arrows on a grid; they follow the date slider.
 // Rain: RainViewer latest radar. Sea temperature: NASA GIBS (GHRSST MUR), most recent day available.
 const WXM = [["off", "Off"], ["wind", "Wind"], ["waves", "Waves"], ["rain", "Rain radar"], ["sst", "Sea temp"]];
-let wxMode = LS.get("wxOverlay", "off"), wxGrid = null, wxTile = null, wxReq = 0;
+let wxMode = "off", wxGrid = null, wxTile = null, wxReq = 0;
 const lon180 = x => ((x + 540) % 360) - 180;
 const BEAU = [[0, "#9bb7d4"], [7, "#4fb3d9"], [11, "#3fbf8f"], [17, "#a5cf3c"], [22, "#f2c230"], [28, "#f28c28"], [34, "#e0504a"], [41, "#b8336a"], [48, "#7a2a8c"]];
 const WAVE = [[0, "#9bd4e8"], [1, "#4fb3d9"], [2, "#3fbf8f"], [3, "#f2c230"], [4, "#f28c28"], [6, "#e0504a"], [9, "#7a2a8c"]];
