@@ -254,10 +254,10 @@ POSLIST = {
         dict(port="DockSud", arr="2027-01-18T17:00", dep=None, act="Load", voy="26DPP183", tbc=True,
              note='Next voyage (26DPP183), load, pending acceptance: via the Strait of Magellan at 12.5 kn: Magellan pilot 13 Jan 09:00, Recalada pilot 18 Jan 17:00 (master, wsnp); about 2 days in port assumed (TBC).')],
     "VALVERDE": [
-        dict(port="Dongying", arr="2026-12-29T08:00", etb="2026-12-29T10:24", dep="2027-01-04T08:00", est_dep=True, act="Discharge", voy="26DPP142", tbc=True,
-             note='Discharge; all fast 29 Dec 10:24; discharging from 18:18. Part discharged, then left the berth for bad weather; anchored 30 Dec 19:36. Re-berth 2 Jan PM, ETC/ETD 3 Jan PM or 4 Jan AM (agent, weather permitting); then Dalian bunkers.'),
-        dict(port="Dalian", arr=None, dep="2027-01-05T16:00", est_dep=True, act="Bunkers", voy="26DPP142", tbc=True,
-             note='Bunkers after Dongying; ETA about 5 Jan; open Dalian 5 Jan (TBC).')],
+        dict(port="Dongying", arr="2026-12-29T08:00", etb="2026-12-29T10:24", dep="2027-01-03T16:00", est_dep=True, act="Discharge", voy="26DPP142", tbc=True,
+             note='Discharge; all fast 29 Dec 10:24; discharging from 18:18. Discharge suspended 30 Dec 17:00 at terminal request (bad weather); anchored 19:36. Re-berth 2 Jan PM, ETD 3 Jan PM (agent); then Dalian bunkers.'),
+        dict(port="Dalian", arr=None, dep="2027-01-06T08:00", est_dep=True, act="Bunkers", voy="26DPP142", tbc=True,
+             note='Bunkers after Dongying; ETA about 5–6 Jan (bunker agent); open Dalian (TBC).')],
     "XANTHOS": [
         dict(port="Manaus", arr="2026-12-04T13:00", dep=None, act="Discharge", voy="26DPP129", tbc=False,
              note='Discharge and tank preparation completed'),
@@ -324,11 +324,11 @@ POSLIST = {
 }
 POSLIST_OPEN = {"ASOPOS": ("Manaus, BR", "early Feb (TBC)"), "ATA VOYAGER": ("Georgetown, GY", "about 6 Jan (TBC)"),
                 "XANTHOS": ("St. Charles, LA", "mid Jan (TBC)"), "VALLE BIANCA": ("Dock Sud, AR", "about 20 Jan (TBC)"),
-                "MONARCA 1": ("Georgetown, GY", "mid Jan (TBC)")}   # where emails since the list change the open position / date (list text otherwise)
+                "MONARCA 1": ("Georgetown, GY", "mid Jan (TBC)"), "VALVERDE": ("Dalian, CN", "about 6 Jan (TBC)")}   # where emails since the list change the open position / date (list text otherwise)
 POSLIST_STATUS = {   # where the list's remarks (and agents' updates) say more than the times do
     "ASOPOS": 'Laden to Guayanilla, ETA pilot station 2 Jan 20:00 (wsnp). Next voyage 26DPP178: load Galveston 12–15 Jan, Barra Norte 27 Jan, discharge Manaus about 30 Jan, then back-load there (all TBC).',
     "VALLE BIANCA": 'Sailed Balboa 31 Dec 17:30 after discharge and bunkers; next voyage: load Dock Sud (26DPP183, pending acceptance) via Magellan, Recalada pilot 18 Jan 17:00 (master, TBC).',
-    "VALVERDE": 'At Dongying anchorage since 30 Dec 19:36, part discharged; left the berth for bad weather. Re-berth 2 Jan PM, ETD 3 Jan PM or 4 Jan AM (agent); then Dalian bunkers (TBC).',
+    "VALVERDE": 'At Dongying anchorage since 30 Dec 19:36, part discharged; discharge suspended for bad weather. Re-berth 2 Jan PM, ETD 3 Jan PM (agent); then Dalian bunkers about 5–6 Jan (TBC).',
     "XANTHOS": 'Discharging the balance at San Juan Dock D (all fast 29 Dec 15:00); departure pilot 1 Jan 12:30 (agent); next voyage 26DPP177: load Puerto La Cruz, ETA about 4 Jan (TBC), then St. Charles, LA.',
     "VICTORY": 'At sea in the Caribbean, laden; Fazendinha pilot station 5 Jan 08:00; Manaus 8 Jan, discharge then load, ETS about 19 Jan; Barra Norte outbound about 22 Jan; Guayanilla about 28 Jan (TBC).',
     "HIGH CHALLENGE": "All fast at Skikda pier P2 30 Dec 12:24 after drifting since 24 Dec (heavy swell); discharging since 31 Dec 00:12 after a line flush; ETS 1 Jan 12:00 (agent; master: ETC 1 Jan 18:00, ETD 2 Jan 04:00).",
@@ -343,7 +343,7 @@ POSLIST_NOTES = []
 NOON_REPORTS = {
     "ASOPOS": dict(time="2026-12-31T16:00:00Z", lat=28.7983, lon=-69.7133, sog=12.6, hdg=170, cond="Laden", where="At sea north of Puerto Rico; 714 nm to go",
                    eta="Guayanilla 2 Jan 20:00 LT", eta_iso="2027-01-02T20:00", eta_port="Guayanilla"),
-    "VALLE BIANCA": dict(time="2026-12-31T22:30:00Z", lat=8.9, lon=-79.5, sog=12.5, hdg=180, cond="Ballast", where="Sailed Balboa 31 Dec 17:30", eta="Recalada 18 Jan 17:00"),
+    "VALLE BIANCA": dict(time="2026-12-31T22:30:00Z", lat=8.9, lon=-79.5, sog=12.5, hdg=180, cond="Ballast", where="Sailed Balboa 31 Dec 17:30; 5,312 nm to Dock Sud", eta="Recalada 18 Jan 17:00"),
     "VALVERDE": dict(time="2026-12-31T04:00:00Z", lat=38.18, lon=119.12, sog=0.0, hdg=342, cond="Laden", where="At anchor, Dongying (weather), part discharged", eta="Re-berth 2 Jan PM"),
     "VICTORY": dict(time="2026-12-31T16:00:00Z", lat=14.025, lon=-64.2033, sog=13.4, hdg=99, cond="Laden", where="At sea, eastern Caribbean, to the Amazon; 1,421 nm to go",
                     eta="Fazendinha pilot station 5 Jan 08:00 LT, wp", eta_iso="2027-01-05T08:00", eta_port="BarraNorte"),
@@ -357,7 +357,7 @@ NOON_REPORTS = {
 # Agents' latest ETB / ETS (Outlook, 10-11 Dec 2026). Local times. Only what agents (or port updates sent to them)
 # state; anything not given stays as in the position list. berthed = actual all-fast; etc = completion if given.
 AGENT_UPDATES = {
-    ("VALVERDE", "Dongying"): dict(berthed="2026-12-29T10:24", ets="2027-01-04T08:00", ets_est=True, source="Agent daily report, 21 Dec 02:29Z (ETB 29-30 Dec, ETC/D 1-2 Jan); master ETA, 21 Dec 01:57Z", note=''),
+    ("VALVERDE", "Dongying"): dict(berthed="2026-12-29T10:24", ets="2027-01-03T16:00", ets_est=True, source="Agent daily report, 21 Dec 02:29Z (ETB 29-30 Dec, ETC/D 1-2 Jan); master ETA, 21 Dec 01:57Z", note=''),
     ("VALLE BIANCA", "Balboa"): dict(berthed="2026-12-28T01:42", ets="2026-12-31T17:30", ets_est=False, source="Master ETA terminal 27 Dec 20:00, via agent 22 Dec 23:37Z; Position list 21 Dec (ETS 30 Dec PM); Agent LBH berthing prospect and canal booking, 20 Dec 16:53Z and 16:49Z", note=''),
     ("VALLE BIANCA", "Guayanilla"): dict(berthed="2026-12-11T10:36", etc="2026-12-12T17:36", ets="2026-12-13T07:00", source="Agent Ayacol, 13 Dec 01:23Z; master, 13 Dec 01:38Z",
         note=''),
