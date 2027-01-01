@@ -387,6 +387,28 @@ details.attn .alert { background: var(--panel); }
 @media (min-width: 821px) { .vtabs { display: none; } .app { grid-template-rows: auto auto 1fr; padding-bottom: 8px; } }
 @media (max-width: 820px) { .pbtn { display: none; } body.hide-right .side { display: flex; } body.hide-left .fleetkey { display: block !important; } }
 .leaflet-control-scale-line { background: var(--panel); color: var(--fg); border-color: var(--fg-2); font-size: 11px; font-weight: 600; box-shadow: var(--shadow); }
+/* Bunkers tab (test branch, Amit 1 Jan) */
+.viz-root { --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --brent:#5a6779; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .viz-root { --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --brent:#a3afbf; } }
+:root[data-theme="dark"] .viz-root { --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --brent:#a3afbf; }
+.bk-ctl { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:10px 0 14px; font-size:12.5px; }
+.bk-ctl .grp { display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
+.bk-ctl .grp > span { color:var(--fg-3); margin-right:4px; }
+.bk-ctl button, .bk-ctl select { font:inherit; padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; }
+.bk-ctl button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); }
+.bk-ctl .chip { display:inline-flex; gap:6px; align-items:center; }
+.bk-ctl .chip i { width:10px; height:3px; border-radius:2px; display:inline-block; }
+.bk-card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px 8px; margin-bottom:14px; position:relative; }
+.bk-card h3 { margin:0 0 2px; font-size:14px; } .bk-card .sub { color:var(--fg-3); font-size:12px; margin-bottom:6px; }
+.bk-card svg { width:100%; height:auto; display:block; overflow:visible; }
+.bk-card svg text { fill:var(--fg-3); font-size:11px; } .bk-card svg .lbl { fill:var(--fg); font-weight:600; }
+.bk-card svg .grid { stroke:var(--line-2); } .bk-card svg .zero { stroke:var(--fg-3); stroke-dasharray:3 3; }
+.bk-tip { position:absolute; pointer-events:none; background:var(--panel-2); border:1px solid var(--line); border-radius:8px; padding:6px 9px; font-size:12px; box-shadow:var(--shadow); white-space:nowrap; z-index:5; }
+.bk-tip b { display:block; margin-bottom:2px; } .bk-tip i { width:10px; height:3px; border-radius:2px; display:inline-block; margin-right:6px; vertical-align:middle; }
+.bk-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; margin-bottom:14px; }
+.bk-tile { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12px; color:var(--fg-3); }
+.bk-tile .v { font-size:20px; font-weight:700; color:var(--fg); } .bk-tile .k { color:var(--fg); font-weight:600; display:flex; gap:6px; align-items:center; }
+.bk-tile .k i { width:10px; height:3px; border-radius:2px; display:inline-block; }
 </style>
 </head>
 <body>
@@ -421,6 +443,7 @@ details.attn .alert { background: var(--panel); }
     <button role="tab" aria-selected="false" data-view="part">Particulars</button>
     <button role="tab" aria-selected="false" data-view="cargo">Cargoes</button>
     <button role="tab" aria-selected="false" data-view="wx">Weather</button>
+    <button role="tab" aria-selected="false" data-view="bunk">Bunkers</button>
   </div>
 
   <div class="main" id="main">
@@ -492,6 +515,9 @@ details.attn .alert { background: var(--panel); }
     </div>
     <div class="view" id="v-part" hidden style="grid-column:1/-1">
       <div class="pad" id="partBody"></div>
+    </div>
+    <div class="view" id="v-bunk" hidden style="grid-column:1/-1">
+      <div class="pad viz-root" id="bunkBody"></div>
     </div>
   </div>
 
@@ -1897,6 +1923,101 @@ function renderCargo() {
 }
 
 /* ------------------------------------------------------------ particulars */
+/* ------------------------------------------------------------ bunkers (test branch) */
+const BUNK = /*__BUNKER__*/null;
+const BBL_PER_MT = 7.33;   // crude Brent USD/bbl -> USD/mt, for comparison only
+const BK = { grade: LS.get("bkGrade", "VLSFO"), brent: LS.get("bkBrent", "dated"), ports: null, range: LS.get("bkRange", "all") };
+function renderBunk() {
+  const el = document.getElementById("bunkBody");
+  if (!BUNK) { el.innerHTML = "<h2>Bunkers</h2><p class='lede'>No bunker price data in this build.</p>"; return; }
+  const grades = ["VLSFO", "HSFO", "LSMGO"];
+  const portsFor = g => Object.keys(BUNK.series).filter(k => k.endsWith("|" + g)).map(k => k.split("|")[0]);
+  const all = portsFor(BK.grade);
+  if (!BK.ports) { const saved = LS.get("bkPorts", ""); BK.ports = saved ? saved.split(",") : ["Houston", "New Orleans", "Singapore", "Rotterdam"]; }
+  BK.ports = BK.ports.filter(p => all.includes(p)).slice(0, 6);
+  if (!BK.ports.length) BK.ports = all.slice(0, 1);
+  const COL = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6"];
+  // colour follows the port (fixed order of first pick), never its rank after a filter
+  const cvar = p => `var(${COL[BK.ports.indexOf(p)]})`;
+  const d0 = BK.range === "all" ? "2026-01-01" : new Date(Date.now() - (BK.range === "6m" ? 182 : 91) * DAY).toISOString().slice(0, 10);
+  const brentRaw = BUNK.brent[BK.brent].filter(x => x[0] >= d0);
+  const brentMt = brentRaw.map(([d, v]) => [d, v * BBL_PER_MT]);
+  const brentOn = d => { let v = null; for (const x of BUNK.brent[BK.brent]) { if (x[0] <= d) v = x[1]; else break; } return v; };
+  const ser = BK.ports.map(p => ({ p, pts: (BUNK.series[p + "|" + BK.grade] || []).filter(x => x[0] >= d0) }));
+  const spread = ser.map(s => ({ p: s.p, pts: s.pts.map(([d, v]) => { const b = brentOn(d); return b == null ? null : [d, v - b * BBL_PER_MT]; }).filter(Boolean) }));
+  const bName = BK.brent === "dated" ? "Dated Brent" : "ICE Brent (front month)";
+  const fmt = v => Math.round(v).toLocaleString();
+  // stat tiles: latest, change over the period, and correlation with Brent on matching days
+  const corr = s => { const xs = [], ys = []; s.pts.forEach(([d, v]) => { const b = brentOn(d); if (b != null) { xs.push(b); ys.push(v); } });
+    const n = xs.length; if (n < 5) return null; const mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+    let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; } return sxy / Math.sqrt(sxx * syy); };
+  const pct = (a, b) => (b / a - 1) * 100;
+  const bFirst = brentRaw[0], bLast = brentRaw[brentRaw.length - 1];
+  let tiles = `<div class="bk-tile"><div class="k"><i style="background:var(--brent)"></i>${bName}</div><div class="v">$${bLast ? bLast[1].toFixed(2) : "–"}<span style="font-size:12px;font-weight:400;color:var(--fg-3)">/bbl</span></div>${bLast ? fD(new Date(bLast[0])) : ""}${bFirst && bLast ? ` · ${pct(bFirst[1], bLast[1]) >= 0 ? "+" : ""}${pct(bFirst[1], bLast[1]).toFixed(0)}% in period` : ""}</div>`;
+  ser.forEach(s => { const f = s.pts[0], l = s.pts[s.pts.length - 1], r = corr(s);
+    tiles += `<div class="bk-tile"><div class="k"><i style="background:${cvar(s.p)}"></i>${esc(s.p)} ${BK.grade}</div><div class="v">${l ? "$" + fmt(l[1]) : "–"}<span style="font-size:12px;font-weight:400;color:var(--fg-3)">/mt</span></div>${l ? fD(new Date(l[0])) : "no data"}${f && l ? ` · ${pct(f[1], l[1]) >= 0 ? "+" : ""}${pct(f[1], l[1]).toFixed(0)}%` : ""}${r != null ? ` · r ${r.toFixed(2)} vs Brent` : ""}</div>`; });
+  el.innerHTML = `<h2>Bunkers</h2><p class="lede">Geoserve Fuels daily bunker indications (USD/mt, range midpoints) against 2026 Brent. Brent is shown in USD/mt at ${BBL_PER_MT} bbl/mt so both sit on one scale; this is for comparing trends, not a price formula. Latest indication ${fD(new Date(BUNK.updated))}.</p>
+  <div class="bk-ctl">
+    <div class="grp"><span>Grade</span>${grades.map(g => `<button data-g="${g}" aria-pressed="${g === BK.grade}">${g}</button>`).join("")}</div>
+    <div class="grp"><span>Brent</span><button data-b="dated" aria-pressed="${BK.brent === "dated"}">Dated</button><button data-b="ice" aria-pressed="${BK.brent === "ice"}">ICE front month</button></div>
+    <div class="grp"><span>Period</span>${[["3m", "3 months"], ["6m", "6 months"], ["all", "2026"]].map(([k, l]) => `<button data-r="${k}" aria-pressed="${k === BK.range}">${l}</button>`).join("")}</div>
+    <div class="grp"><span>Ports (up to 6)</span>${BK.ports.map(p => `<button class="chip" data-rm="${esc(p)}" title="Remove"><i style="background:${cvar(p)}"></i>${esc(p)} ×</button>`).join("")}
+      ${BK.ports.length < 6 ? `<select id="bkAdd"><option value="">+ add port</option>${all.filter(p => !BK.ports.includes(p)).sort().map(p => `<option>${esc(p)}</option>`).join("")}</select>` : ""}</div>
+  </div>
+  <div class="bk-tiles">${tiles}</div>
+  <div class="bk-card" id="bkC1"><h3>${BK.grade} price vs ${bName}</h3><div class="sub">USD per tonne</div></div>
+  <div class="bk-card" id="bkC2"><h3>${BK.grade} premium over ${bName}</h3><div class="sub">Bunker price minus Brent, USD per tonne. Rising means bunkers are dearer relative to crude.</div></div>
+  <details class="bk-card"><summary style="cursor:pointer;font-weight:600;font-size:13px">Monthly averages (table)</summary><div id="bkTab" style="overflow:auto;margin-top:8px"></div></details>
+  <p class="lede" style="font-size:11.5px">Sources: ${esc(BUNK.source)}; ${esc(BUNK.brent_source)}. Indications are dated by the day the email arrived. Only Singapore and the US Gulf ports are close to daily; other ports are about weekly.</p>`;
+  const lines1 = [{ name: bName, col: "var(--brent)", dash: "5 4", pts: brentMt }, ...ser.map(s => ({ name: s.p, col: cvar(s.p), pts: s.pts }))];
+  bkChart(document.getElementById("bkC1"), lines1, { unit: "$/mt" });
+  bkChart(document.getElementById("bkC2"), spread.map(s => ({ name: s.p, col: cvar(s.p), pts: s.pts })), { unit: "$/mt", zero: true });
+  // monthly table
+  const months = [...new Set([...brentRaw.map(x => x[0].slice(0, 7)), ...ser.flatMap(s => s.pts.map(x => x[0].slice(0, 7)))])].sort();
+  const avg = (pts, m) => { const v = pts.filter(x => x[0].startsWith(m)).map(x => x[1]); return v.length ? v.reduce((a, b) => a + b) / v.length : null; };
+  document.getElementById("bkTab").innerHTML = `<table class="t"><thead><tr><th>Month</th><th>${bName} $/bbl</th>${ser.map(s => `<th>${esc(s.p)} $/mt</th><th>premium</th>`).join("")}</tr></thead><tbody>${months.map(m => { const b = avg(BUNK.brent[BK.brent], m);
+    return `<tr><td>${m}</td><td class="n">${b != null ? b.toFixed(2) : "–"}</td>${ser.map(s => { const a = avg(s.pts, m), sp = avg(spread.find(x => x.p === s.p).pts, m); return `<td class="n">${a != null ? fmt(a) : "–"}</td><td class="n">${sp != null ? fmt(sp) : "–"}</td>`; }).join("")}</tr>`; }).join("")}</tbody></table>`;
+  el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { BK.grade = b.dataset.g; LS.set("bkGrade", BK.grade); renderBunk(); });
+  el.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { BK.brent = b.dataset.b; LS.set("bkBrent", BK.brent); renderBunk(); });
+  el.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { BK.range = b.dataset.r; LS.set("bkRange", BK.range); renderBunk(); });
+  el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { if (BK.ports.length > 1) { BK.ports = BK.ports.filter(p => p !== b.dataset.rm); LS.set("bkPorts", BK.ports.join(",")); renderBunk(); } });
+  const add = document.getElementById("bkAdd"); if (add) add.onchange = () => { if (add.value) { BK.ports.push(add.value); LS.set("bkPorts", BK.ports.join(",")); renderBunk(); } };
+}
+function bkChart(host, lines, o) {
+  const W = 960, H = 300, L = 56, R = 92, T = 10, B = 26;
+  const pts = lines.flatMap(l => l.pts); if (!pts.length) { host.insertAdjacentHTML("beforeend", "<p class='sub'>No data for this selection.</p>"); return; }
+  const tx = d => Date.parse(d + "T12:00Z");
+  const x0 = Math.min(...pts.map(p => tx(p[0]))), x1 = Math.max(...pts.map(p => tx(p[0])));
+  let y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1])); if (o.zero) { y0 = Math.min(y0, 0); y1 = Math.max(y1, 0); }
+  const step = [10, 20, 25, 50, 100, 200, 250, 500].find(s => (y1 - y0) / s <= 6) || 1000; y0 = Math.floor(y0 / step) * step; y1 = Math.ceil(y1 / step) * step;
+  const X = t => L + (t - x0) / Math.max(1, x1 - x0) * (W - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+  let g = "";
+  for (let v = y0; v <= y1 + 1e-9; v += step) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v.toLocaleString()}</text>`;
+  if (o.zero) g += `<line class="zero" x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+  const mo = new Date(x0); mo.setUTCDate(1); mo.setUTCMonth(mo.getUTCMonth() + 1);
+  for (; mo.getTime() <= x1; mo.setUTCMonth(mo.getUTCMonth() + 1)) g += `<text x="${X(mo.getTime())}" y="${H - 8}" text-anchor="middle">${mo.toLocaleString("en", { month: "short", timeZone: "UTC" })}</text>`;
+  // end labels, nudged apart so they never overlap
+  const ends = lines.filter(l => l.pts.length).map(l => ({ l, y: Y(l.pts[l.pts.length - 1][1]) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  const paths = lines.map(l => `<path d="${l.pts.map((p, i) => (i ? "L" : "M") + X(tx(p[0])).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${l.col}" stroke-width="2" stroke-linejoin="round" ${l.dash ? `stroke-dasharray="${l.dash}"` : ""}/>`).join("");
+  const labels = ends.map(e => `<text class="lbl" x="${W - R + 6}" y="${e.y + 4}">${esc(e.l.name.length > 13 ? e.l.name.replace(" (front month)", "") : e.l.name)}</text>`).join("");
+  host.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(host.querySelector("h3").textContent)}">${g}${paths}${labels}<line class="cross" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--fg-3)" visibility="hidden"/><g class="dots"></g><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg><div class="bk-tip" hidden></div>`);
+  const svg = host.querySelector("svg"), tip = host.querySelector(".bk-tip"), cross = svg.querySelector(".cross"), dots = svg.querySelector(".dots");
+  const near = (l, t) => { let best = null, bd = 4 * DAY; for (const p of l.pts) { const d = Math.abs(tx(p[0]) - t); if (d < bd) { bd = d; best = p; } } return best; };
+  svg.addEventListener("mousemove", ev => {
+    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * W; if (sx < L || sx > W - R) { tip.hidden = true; cross.setAttribute("visibility", "hidden"); dots.innerHTML = ""; return; }
+    const t = x0 + (sx - L) / (W - L - R) * (x1 - x0);
+    const rows = lines.map(l => ({ l, p: near(l, t) })).filter(x => x.p);
+    if (!rows.length) return;
+    cross.setAttribute("x1", sx); cross.setAttribute("x2", sx); cross.setAttribute("visibility", "visible");
+    dots.innerHTML = rows.map(x => `<circle cx="${X(tx(x.p[0]))}" cy="${Y(x.p[1])}" r="4" fill="${x.l.col}" stroke="var(--panel)" stroke-width="2"/>`).join("");
+    tip.innerHTML = `<b>${fD(new Date(t))}</b>` + rows.sort((a, b) => b.p[1] - a.p[1]).map(x => `<div><i style="background:${x.l.col}"></i>${esc(x.l.name)}: $${Math.round(x.p[1]).toLocaleString()}${o.unit === "$/mt" ? "/mt" : ""} <span style="color:var(--fg-3)">${x.p[0].slice(5)}</span></div>`).join("");
+    tip.hidden = false; const hr = host.getBoundingClientRect(); let lx = ev.clientX - hr.left + 14; if (lx + tip.offsetWidth > hr.width) lx = ev.clientX - hr.left - tip.offsetWidth - 14;
+    tip.style.left = lx + "px"; tip.style.top = (ev.clientY - hr.top + 10) + "px";
+  });
+  svg.addEventListener("mouseleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); dots.innerHTML = ""; });
+}
+
 function renderPart() {
   const n = v => v == null ? "–" : v;
   let h = `<h2>Particulars</h2><p class="lede">From the position list of ${fD(REPORT)}. DWT and cubics are in thousands (MT and m³); draft, beam and LOA are in metres.</p>
@@ -2335,6 +2456,8 @@ function setView(name) {
   document.getElementById("v-part").hidden = name !== "part";
   document.getElementById("v-wx").hidden = name !== "wx";
   document.getElementById("v-cargo").hidden = name !== "cargo";
+  document.getElementById("v-bunk").hidden = name !== "bunk";
+  if (name === "bunk") renderBunk();
   if (name === "cargo") renderCargo();
   if (name === "wx") renderWx(); else placeMap(false);
   if (name === "sched") renderGantt();
@@ -2342,6 +2465,7 @@ function setView(name) {
   if (name === "live" && map) setTimeout(() => map.invalidateSize(), 0);
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => setView(b.dataset.view));
+if (!BUNK) document.querySelector('.tabs button[data-view="bunk"]').hidden = true;   // bunker prices only in the private copy
 if (!(DATA.ops || []).length) document.querySelector('.tabs button[data-view="cargo"]').hidden = true;   // public version has no cargo data
 document.getElementById("backBtn").onclick = () => select(null);
 

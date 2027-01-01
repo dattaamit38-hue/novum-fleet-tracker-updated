@@ -4,3 +4,4 @@ __pycache__/
 data/
 novum-fleet-tracker-internal.html
 *-internal.html
+test/bunker_data.json

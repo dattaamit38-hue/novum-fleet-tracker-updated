@@ -878,6 +878,11 @@ def build():
     ttpl = HERE / "test" / "template.html"
     if ttpl.exists():
         html = ttpl.read_text().replace("/*__DATA__*/null", json.dumps(public, separators=(",", ":"), default=str))
+        # Bunker prices are commercial: never in the public page. With local data, write a private copy (gitignored *-internal.html).
+        bk = HERE / "test" / "bunker_data.json"
+        if bk.exists():
+            (HERE / "test" / "bunkers-internal.html").write_text(html.replace("/*__BUNKER__*/null", bk.read_text()))
+            print("Wrote test/bunkers-internal.html (private, not published)")
         (HERE / "test" / "index.html").write_text(html)
         print(f"Wrote test/index.html ({len(html) // 1024} KB)")
 
