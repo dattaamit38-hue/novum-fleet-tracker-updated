@@ -43,7 +43,7 @@ EXTRA = [
                      act="Load", voy="26DPP170", tbc=True,
                      note='NOR 05 Dec; berthed 10 Dec PM; loading completed 14 Dec 07:48; sailed 15 Dec early (shown 04:00, est.)'),
                 dict(port="StCharles", arr="2026-12-20T23:30", etb="2027-01-01T13:24", dep="2027-01-02T21:00", est_dep=True, act="Discharge", voy="26DPP170", tbc=False,
-                     note='Discharge. NOR at SW Pass 20 Dec 09:00; at the river anchorage since 20 Dec 23:30. All fast Dock 4 on 1 Jan 13:24; discharge from 17:00; ETC 2 Jan 17:00, ETS 21:00 (agent).')]),
+                     note='Discharge. NOR at SW Pass 20 Dec 09:00; at the river anchorage since 20 Dec 23:30. All fast Dock 4 on 1 Jan 13:24; discharging since 19:30; ETC 2 Jan 17:00, ETS 21:00 (agent).')]),
     dict(name="MONTE TAMARO", imo="9393096", mmsi="636026194", flag="Liberia", year=2009, dwt=75.0, loa=229, beam=33,
          type="Panamax (LR1) tanker",
          # 10 Dec (operations update): all fast Punta Cardón 06 Dec AM, loaded 06-08 Dec, sailed 10 Dec 01:30 LT,
