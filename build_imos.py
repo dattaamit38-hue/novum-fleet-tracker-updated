@@ -230,8 +230,8 @@ POSLIST = {
              voy="26DPP141", tbc=False, note='Discharge; ETA worked out from the New York sailing (TBC); about 2 days in port assumed. No San Juan call.'),
         dict(port="NYH", arr="2026-12-13T18:36", etb="2026-12-23T07:48", dep="2026-12-28T10:30", act="Load", voy="26DPP165", tbc=False,
              note='Loaded at Bayonne 23–27 Dec after terminal holds and a top-up; left the berth 27 Dec 09:42 and waited off Ambrose for a low-pressure system to pass; sailed New York 28 Dec 10:30.'),
-        dict(port="Guayanilla", arr="2027-01-02T20:00", dep=None, act="Discharge", voy="26DPP165", tbc=True,
-             note='Discharge; ETA pilot station 2 Jan 20:00 (master and agent, weather permitting); about 2 days in port assumed. No San Juan call.'),
+        dict(port="Guayanilla", arr="2027-01-02T22:00", dep=None, act="Discharge", voy="26DPP165", tbc=True,
+             note='Discharge; ETA pilot station 2 Jan 22:00 (master 24 h notice, agent, wsnp); about 2 days in port assumed. No San Juan call.'),
         dict(port="Galveston", arr="2027-01-12T12:00", dep="2027-01-15T12:00", est_dep=True, act="Load", voy="26DPP178", tbc=True,
              note='Next voyage (26DPP178), pending acceptance: load; planning ETA 12 Jan, ETS 15 Jan (operator, TBC); then Manaus to discharge.'),
         dict(port="BarraNorte", arr="2027-01-27T08:00", dep=None, act="Transit", voy="26DPP178", tbc=True,
@@ -295,8 +295,8 @@ POSLIST = {
              note='All fast pier 26A 14 Dec 03:24; discharge completed 15 Dec 15:36; bunkered; left the berth 16 Dec 16:48 for the anchorage'),
         dict(port="BarcelonaAnch", arr="2026-12-16T18:00", etb="2026-12-19T12:00", dep="2026-12-21T08:00", act="Load", voy="26DPP174", tbc=True,
              note='All fast pier 34B 19 Dec 15:24; loading held by weather until 21 Dec 13:00; completed 23 Dec 01:00; sailed 23 Dec 06:42.'),
-        dict(port="Skikda", arr="2026-12-24T12:00", etb="2026-12-30T12:24", dep="2027-01-01T23:00", est_dep=True, act="Discharge", voy="26DPP174", tbc=True,
-             note="Discharge; NOR 24 Dec 12:00; drifted off the port, berthing held by heavy swell. All fast pier P2 (New Port) 30 Dec 12:24; terminal line flush 19:36–23:48; main discharge 31 Dec 00:12 to 1 Jan 12:06, line-flush parcel completed 18:24. ETS 1 Jan 23:00 (agent; master ETD 2 Jan 01:00).")],
+        dict(port="Skikda", arr="2026-12-24T12:00", etb="2026-12-30T12:24", dep="2027-01-01T23:00", act="Discharge", voy="26DPP174", tbc=False,
+             note="Discharge; NOR 24 Dec 12:00; drifted off the port, berthing held by heavy swell. All fast pier P2 (New Port) 30 Dec 12:24; terminal line flush 19:36–23:48; main discharge 31 Dec 00:12 to 1 Jan 12:06, line-flush parcel completed 18:24; sailed 1 Jan 23:00 and redelivered to owners on dropping the pilot.")],
     "ATA VOYAGER": [
         dict(port="Georgetown", arr="2026-12-06T20:00", dep="2026-12-09T08:00", act="Discharge", voy="26DPP158", tbc=False,
              note='Discharged; sailed 09 Dec'),
@@ -324,14 +324,14 @@ POSLIST = {
 }
 POSLIST_OPEN = {"ASOPOS": ("Manaus, BR", "early Feb (TBC)"), "ATA VOYAGER": ("Georgetown, GY", "about 6 Jan (TBC)"),
                 "XANTHOS": ("St. Charles, LA", "mid Jan (TBC)"), "VALLE BIANCA": ("Dock Sud, AR", "about 20 Jan (TBC)"),
-                "MONARCA 1": ("Georgetown, GY", "mid Jan (TBC)"), "VALVERDE": ("Dalian, CN", "about 6 Jan (TBC)")}   # where emails since the list change the open position / date (list text otherwise)
+                "MONARCA 1": ("Georgetown, GY", "mid Jan (TBC)"), "VALVERDE": ("Dalian, CN", "about 6 Jan (TBC)"), "HIGH CHALLENGE": ("Skikda, DZ", "redelivered 1 Jan")}   # where emails since the list change the open position / date (list text otherwise)
 POSLIST_STATUS = {   # where the list's remarks (and agents' updates) say more than the times do
-    "ASOPOS": 'Laden to Guayanilla, ETA pilot station 2 Jan 20:00 (wsnp). Next voyage 26DPP178: load Galveston 12–15 Jan, Barra Norte 27 Jan, discharge Manaus about 30 Jan, then back-load there (all TBC).',
+    "ASOPOS": 'Laden to Guayanilla, ETA pilot station 2 Jan 22:00 (wsnp). Next voyage 26DPP178: load Galveston 12–15 Jan, Barra Norte 27 Jan, discharge Manaus about 30 Jan, then back-load there (all TBC).',
     "VALLE BIANCA": 'Sailed Balboa 31 Dec 17:30 after discharge and bunkers; next voyage: load Dock Sud (26DPP183, pending acceptance) via Magellan, Recalada pilot 18 Jan 17:00 (master, TBC).',
     "VALVERDE": 'At Dongying anchorage since 30 Dec 19:36, part discharged; discharge suspended for bad weather. Re-berthing pilot 2 Jan 12:00, ETD 3 Jan PM (agent); then Dalian bunkers about 5–6 Jan (TBC).',
     "XANTHOS": 'Sailed San Juan 1 Jan 14:00 after discharge; next voyage 26DPP177: load Puerto La Cruz, ETA 3 Jan 22:00 (master), then St. Charles, LA.',
     "VICTORY": 'At sea in the Caribbean, laden; Fazendinha pilot station 5 Jan 08:00; Manaus 8 Jan, discharge then load, ETS about 19 Jan; Barra Norte outbound about 22 Jan; Guayanilla about 28 Jan (TBC).',
-    "HIGH CHALLENGE": "All fast at Skikda pier P2 30 Dec 12:24 after drifting since 24 Dec (heavy swell); main discharge completed 1 Jan 12:06, all discharge completed 1 Jan 18:24; ETS 1 Jan 23:00 (agent; master ETD 2 Jan 01:00).",
+    "HIGH CHALLENGE": "Redelivered to owners 1 Jan at Skikda, on dropping the outbound pilot 23:00 LT. Discharge completed 1 Jan 18:24; sailed 23:00.",
     "ATA VOYAGER": 'All fast Dock 9, St. Croix 30 Dec 03:42 after drifting since 28 Dec (berth occupied); loaded and sailed 31 Dec 13:24; to Georgetown, ETA 4 Jan 08:00 (master), discharge at Vreed-en-Hoop then Kingston.',
     "MONARCA 1": 'Still detained by the USCG at Guayanilla, PR (since 18 Dec); loading in Puerto Rico cancelled; owners asking the USCG for a single voyage to Trinidad for repairs; class surveyor attends 2 Jan, then flag and USCG review; then Antigua (TBC).',
 }
@@ -342,12 +342,12 @@ POSLIST_NOTES = []
 # eta: the master's own ETA for the next port, local time as written in the report.
 NOON_REPORTS = {
     "ASOPOS": dict(time="2027-01-01T16:00:00Z", lat=23.8267, lon=-68.7333, sog=13.0, hdg=170, cond="Laden", where="North of Puerto Rico, rough weather; 411 nm to go",
-                   eta="Guayanilla 2 Jan 20:00 LT", eta_iso="2027-01-02T20:00", eta_port="Guayanilla"),
+                   eta="Guayanilla 2 Jan 22:00 LT", eta_iso="2027-01-02T22:00", eta_port="Guayanilla"),
     "VALLE BIANCA": dict(time="2027-01-01T17:00:00Z", lat=4.6453, lon=-80.1058, sog=13.6, hdg=188, cond="Ballast", where="Pacific, off Colombia, to Magellan; 5,060 nm to Dock Sud", eta="Recalada 18 Jan 17:00"),
     "VALVERDE": dict(time="2027-01-01T04:00:00Z", lat=38.18, lon=119.125, sog=0.0, hdg=283, cond="Laden", where="At anchor, Dongying, part discharged", eta="Re-berth 2 Jan PM"),
     "VICTORY": dict(time="2027-01-01T16:00:00Z", lat=12.2383, lon=-59.1733, sog=13.8, hdg=127, cond="Laden", where="East of Barbados, to the Amazon; 1,100 nm to go",
                     eta="Fazendinha pilot station 5 Jan 08:00 LT, wp", eta_iso="2027-01-05T08:00", eta_port="BarraNorte"),
-    "HIGH CHALLENGE": dict(time="2026-12-31T11:00:00Z", lat=36.8864, lon=6.9358, sog=0.0, hdg=None, cond="Laden", where="Discharging, Skikda pier P2", eta=None),
+    "HIGH CHALLENGE": dict(time="2027-01-01T22:00:00Z", lat=36.8893, lon=6.9457, sog=None, hdg=None, cond="Ballast", where="Redelivered to owners off Skikda (pilot dropped)", eta=None),
     "ATA VOYAGER": dict(time="2026-12-31T17:24:00Z", lat=17.66, lon=-64.76, sog=8.6, hdg=150, cond="Laden", where="Sailed St. Croix 31 Dec 13:24; 783 nm to go", eta="Georgetown 4 Jan 08:00"),
     "MONARCA 1": dict(time="2026-12-21T16:00:00Z", lat=17.995, lon=-66.777, sog=0.0, hdg=None, cond="Ballast", where='At anchor, Guayanilla Bay, detained by USCG',
                       eta='Loading and ETS TBC'),
@@ -387,7 +387,7 @@ AGENT_UPDATES = {
 }
 # Vessels redelivered to their owners (Amit, 29 Dec): vessel -> redelivery time, UTC, as "YYYY-MM-DDTHH:MM".
 # A vessel stays on the site for 10 days after redelivery, then the build leaves it out.
-REDELIVERED = {}
+REDELIVERED = {"HIGH CHALLENGE": "2027-01-01T22:00"}   # UTC; master redelivery certificate, DLOSP Skikda 1 Jan 23:00 LT
 REDELIVERY_KEEP_DAYS = 10
 INTERNAL_FILE = "novum-fleet-tracker-internal.html"   # gitignored: holds commercial cargo data
 
